@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CN End-Term Trainer</title>
+<meta name="claude:search" content="An exam trainer for an IITM BS Computer Networks end-term. It generates unlimited fresh versions of every past-paper numerical with worked solutions, runs timed mock papers in the same format, and quizzes concept MCQs across all twelve weeks. It also has a formula sheet and an error log. Looks like a precision instrument: aluminium panels, black type, one orange pointer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exam-day instrument, terse, exact.  IDEA: a calibrated test bench — each question type is a gauge you drive to "mastered".
+   PICTURE: the mastery bench (one bar per question type) on top; the working question panel is the hero.
+   COLOUR/TYPE: aluminium #e9eaec, black, orange #ff4f00 pointer; Geist + Geist Mono.  LAYOUT: tab rail, bench, then the work surface. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mute:light-dark(#5c6066,#9aa0a6);--line:light-dark(#d2d4d8,#2c2f33);--acc:#ff4f00;--ok:light-dark(#127a3a,#4cc77a);--bad:light-dark(#c0262d,#ff6b6b);--soft:light-dark(#f4f4f5,#24272b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,monospace}pre{overflow-x:auto;background:var(--soft);padding:10px 12px;border-radius:6px;font-size:14px}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.read{display:flex;gap:28px;flex-wrap:wrap}.read div{text-align:right}.read b{display:block;font:500 clamp(26px,3.4vw,38px)/1 "Geist Mono",monospace}.read b.o{color:var(--acc)}.read span{font-size:13px;color:var(--mute)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 0;border-bottom:1px solid var(--line)}
+nav a{padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+</style>
+<header class="wrap">
+ <div class="top"><div><h1>Computer Networks end-term trainer</h1><div style="color:var(--mute);margin-top:6px">Every past-paper question type, with fresh numbers each time. Drive every gauge to “mastered”.</div></div>
+ <div class="read"><div><b id="dleft">–</b><span>days to 10 Jan</span></div><div><b class="o" id="mpct">0%</b><span>types mastered</span></div><div><b id="acc">–</b><span>accuracy</span></div></div></div>
+ <nav id="nav"><a href="#drill">Drill numericals</a><a href="#mock">Mock paper</a><a href="#concepts">Concept MCQs</a><a href="#formulas">Formula sheet</a><a href="#log">Error log</a></nav>
+</header>
+
+<style>
+.view{display:none;padding:22px 0 60px}.view.on{display:block}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:22px}
+.g{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;min-height:44px}
+.g.sel{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.g .n{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g .s{font-size:13px;color:var(--mute)}
+.g .bar{grid-column:1/-1;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}.g .bar i{display:block;height:100%;background:var(--ink)}.g.m .bar i{background:var(--ok)}
+.pyq{font-size:11px;font-weight:700;color:var(--acc);margin-left:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,30px)}
+.qmeta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.q{font-size:18px;line-height:1.55;max-width:72ch}
+.ans{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.ans input{min-height:44px;width:min(260px,100%);padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;font-family:"Geist Mono",monospace}
+.res{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;display:none}.res.on{display:block}
+.verdict{font-weight:700;font-size:18px}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.steps{margin:10px 0;padding-left:20px}.steps li{margin:4px 0}
+.trap{border-left:3px solid var(--acc);padding:6px 12px;background:var(--soft);border-radius:0 6px 6px 0;font-size:15px}
+.graph{max-width:380px;margin-top:10px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}}
+</style>
+<main class="wrap">
+<section class="view" id="v-drill">
+ <div class="legend"><span>Click a gauge to drill that type, or</span><button class="btn acc" id="smart">Drill my weakest</button><button class="btn" id="shuffle">Random type</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pyqonly"> past-paper types only</label><span>· <b class="pyq">PYQ</b> = in past papers · mastered = 3 right in a row</span></div>
+ <div class="bench" id="bench"></div>
+ <div class="card" id="dcard"></div>
+</section>
+
+<style>
+.mq{border-top:1px solid var(--line);padding:18px 0}.mq:first-child{border-top:0}
+.mq .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.opts{display:grid;gap:6px;margin-top:10px}.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;min-height:44px}
+.opt.pick{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}.opt.right{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}.opt.wrong{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
+.opt b{font-family:"Geist Mono",monospace}
+.sticky{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.timer{font:500 28px/1 "Geist Mono",monospace}.timer.low{color:var(--bad)}
+.score{font:700 clamp(40px,7vw,64px)/1 "Geist Mono",monospace;color:var(--acc)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;font-weight:700}.tag.ok{background:var(--ok);color:#fff}.tag.bad{background:var(--bad);color:#fff}
+</style>
+<section class="view" id="v-mock">
+ <div class="card" id="mockstart">
+  <div class="q"><b>Mock paper in the real format</b>: 22 questions, 50 marks. The same mix as the May ’26 and Dec ’25 papers (6 code/Dijkstra/header MCQs, 2 delay quickies, 12 three-mark numericals, the 4-mark sliding-window question, the BBR gain question), with new numbers every time.</div>
+  <div class="ans" style="align-items:center"><label>Time limit <select id="mins" class="btn"><option value="40">40 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="insure"> + 8 insurance questions on topics not yet examined</label>
+  <button class="btn acc" id="startmock">Start mock</button></div>
+  <div id="history" style="margin-top:16px;color:var(--mute);font-size:14px"></div>
+ </div>
+ <div id="mockpaper"></div>
+</section>
+
+<section class="view" id="v-concepts">
+ <div class="legend"><label>Week <select id="wk" class="btn"></select></label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exonly"> exam-pattern only</label><button class="btn" id="cnext">Next question</button><span id="cstat"></span></div>
+ <div class="card" id="ccard"></div>
+</section>
+
+<style>
+.fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.fs .card{padding:18px}.fs h3{margin:0 0 8px;font-size:17px}.fs table{border-collapse:collapse;width:100%;font-size:15px}.fs td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}.fs td:first-child{color:var(--mute);width:42%}
+</style>
+<section class="view" id="v-formulas"><div class="fs" id="fs"></div></section>
+
+<section class="view" id="v-log"><div class="legend"><span id="logn"></span><button class="btn" id="clearlog">Clear log</button><button class="btn" id="resetall">Reset all progress</button></div><div class="card" id="logbox"></div></section>
+</main>
+
+<script>
+// ===== helpers =====
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const rd=(x,d=2)=>Math.round(x*10**d)/10**d;
+const fmt=x=>Number.isInteger(x)?String(x):String(+x.toPrecision(6));
+const sci=(m,e)=>`${m} × 10<sup>${e}</sup>`;
+const hex4=n=>'0x'+n.toString(16).toUpperCase().padStart(4,'0');
+const ip2s=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+
+// ===== pure solvers (unit-tested against PYQ keys) =====
+const S={
+ prop:(km,v)=>km*1000/v*1000,                       // ms
+ rtt:(ow)=>2*ow,
+ queue:(Lbits,Rmbps,minms,avgms)=>(avgms-minms)/(Lbits/(Rmbps*1000)),
+ circuit:(n,proc,prop)=>(n+1)*prop+n*proc,
+ checksum:(ws)=>{let s=0;const trace=[];for(const w of ws){s+=w;let wrapped=false;if(s>0xFFFF){s=(s&0xFFFF)+1;wrapped=true;}trace.push([w,s,wrapped]);}return {cs:(~s)&0xFFFF,sum:s,trace};},
+ sw:(Rmbps,tpus,Fbytes)=>{const Tt=Fbytes*8/Rmbps;return Rmbps*Tt/(Tt+2*tpus);}, // Mbps
+ srbits:(Rmbps,tps,kB,mode,kb=1000,rnd=Math.ceil)=>{const Tt=kB*kb*8/(Rmbps*1e6);const a=tps/Tt;const W=rnd(1+2*a);return mode==='SR'?Math.ceil(Math.log2(2*W)):Math.ceil(Math.log2(W+1));},
+ bdp:(Rmbps,rttms)=>Rmbps*1e6*rttms/1000/8,          // bytes
+ thru:(cwKB,rttms,kb=1000)=>cwKB*kb*8/(rttms/1000)/1e6, // Mbps
+ reno:(C,f,inc,k)=>C*f+k*inc,
+ subnets:(p,q)=>2**(q-p),
+ nat:(dev,cap)=>Math.ceil(dev/cap),
+ tcphdr:(nib)=>nib*4,
+};
+
+// ===== templates =====
+const T=[];
+const add=t=>T.push(t);
+
+add({id:'prop',name:'Propagation delay',topic:'Delay & performance',week:3,marks:2,pyq:true,gen(){
+ const d=R(80,260)*10,m=P([2,3]),e=P([6,8,8,9]),v=m*10**e,ans=S.prop(d,v);
+ return{q:`A host in Mumbai wants to send a packet to a server in Delhi, approximately <b>${d} km</b> away. The signal travels at <b>${sci(m,e)} m/s</b>. What is the one-way propagation delay in <b>milliseconds</b>? (No processing or queuing delay.)`,ans,
+ steps:[`d = ${d} km = ${d*1000} m`,`T<sub>prop</sub> = d / v = ${d*1000} / ${sci(m,e)} = ${fmt(ans/1000)} s`,`× 1000 → <b>${fmt(ans)} ms</b>`],
+ trap:'Read the exponent. 10⁶ → hundreds of ms, 10⁸ → a few ms, 10⁹ → under 1 ms. Answer in ms, not s.'}}});
+
+add({id:'rtt',name:'RTT from one-way latency',topic:'Delay & performance',week:3,marks:2,pyq:true,gen(){
+ const o=R(5,90);return{q:`If the one-way latency between two cities is measured to be <b>${o} ms</b>, what is the RTT (ms), assuming symmetric paths and no processing delay?`,ans:2*o,steps:[`RTT = 2 × one-way = 2 × ${o} = <b>${2*o} ms</b>`],trap:'Free marks. Don’t overthink.'}}});
+
+add({id:'queue',name:'Mean packets in queue',topic:'Delay & performance',week:3,marks:3,pyq:true,gen(){
+ const L=P([1000,1200,1500,2000,2100,2400,3000]),Rm=P([2,3,4,5,6,8,10]),mn=P([10,15,20,25,30]),avg=mn+P([20,25,30,40,50]),mx=avg+P([40,50,60]);
+ const tx=L/(Rm*1000),ans=S.queue(L,Rm,mn,avg);
+ return{q:`A transmitter sends packets of size <b>${L} bits</b> at a rate of <b>${Rm} Mbps</b> from node X to node Y. The one-way delay varies between <b>${mn} ms</b> (no queueing) and <b>${mx} ms</b> (maximum queue), with an average of <b>${avg} ms</b>. Queuing occurs at only one router and there is no loss. What is the mean number of packets in the queue at the bottleneck link?`,ans,
+ steps:[`Minimum delay (${mn} ms) = path delay with an empty queue.`,`Mean queuing delay = avg − min = ${avg} − ${mn} = ${avg-mn} ms`,`Each queued packet adds one transmission time: L/R = ${L} / ${Rm}×10⁶ = ${fmt(tx)} ms`,`Mean packets = ${avg-mn} / ${fmt(tx)} = <b>${fmt(rd(ans,2))}</b>`],
+ trap:`The max delay (${mx} ms) is a distractor. Use AVG − MIN.`}}});
+
+add({id:'circuit',name:'Circuit-switch reservation time',topic:'Delay & performance',week:1,marks:3,pyq:true,gen(){
+ const n=R(3,12),pr=R(1,5),pp=R(1,5),ans=S.circuit(n,pr,pp);
+ return{q:`In a circuit-switched network, a source talks to a destination through <b>${n} intermediate switches</b>. Each switch takes <b>${pr} ms</b> to process a reservation request before forwarding it. The propagation delay between each pair of adjacent nodes (source/switch/destination) is <b>${pp} ms</b>. Total time (ms) for the reservation request to reach the destination?`,ans,
+ steps:[`${n} switches → ${n+1} links (source → … → destination)`,`Propagation: ${n+1} × ${pp} = ${(n+1)*pp} ms`,`Processing (only at switches): ${n} × ${pr} = ${n*pr} ms`,`Total = <b>${ans} ms</b>`],trap:'Links = switches + 1. Processing happens only at the switches, not at the source or destination.'}}});
+
+add({id:'checksum',name:'UDP / Internet checksum',topic:'Transport (UDP)',week:6,marks:3,pyq:true,text:true,gen(){
+ let ws;do{ws=Array.from({length:5},()=>R(0x0010,0xFFFF));if(Math.random()<.4)ws=[0xAAAA-R(0,15),0x1111+R(0,15),0x2222,0xFFF0+R(0,15),R(1,0x30)];}while(ws.reduce((a,b)=>a+b,0)<=0xFFFF);
+ const r=S.checksum(ws);
+ return{q:`Consider the following 16-bit words (hex) used in a UDP checksum calculation:<br><code>${ws.map(hex4).join(', ')}</code><br>After summing all words, folding the overflow and taking the one’s complement, what is the final UDP checksum? (Answer like 0x1A2B.)`,ans:hex4(r.cs),
+ steps:[...r.trace.map(([w,s,wr],i)=>i===0?`start: ${hex4(w)}`:`+ ${hex4(w)} → ${hex4(s)}${wr?' (carry out, wrapped around: +1)':''}`),`one’s-complement sum = ${hex4(r.sum)}`,`checksum = ~${hex4(r.sum)} = <b>${hex4(r.cs)}</b> (each hex digit d → F−d)`],
+ trap:'Wrap every carry (+1) back in. Final step: flip each hex digit to F−d. The site’s keys for this question are WRONG in both papers. Trust your arithmetic.'}}});
+
+add({id:'ports',name:'Max TCP connections (port count)',topic:'Transport (TCP)',week:6,marks:3,pyq:true,gen(){
+ const v=P(['a','a','b','c']),src=`192.168.${R(0,9)}.${R(2,250)}`,dst=`10.${R(0,3)}.0.${R(2,9)}`,sp=R(40000,60000);
+ const base=`A TCP connection uses: Source IP = ${src}, Destination IP = ${dst}, Source Port = ${sp}, Destination Port = 80.`;
+ if(v==='a')return{q:`${base} TCP ports range 0–65535, but 0–1023 (well-known) are excluded. How many <b>additional</b> TCP connections can this host theoretically open to the same server (${dst}:80) using different source ports?`,ans:64511,steps:['A connection = unique 4-tuple. Only the source port can vary.','Usable ports = 65536 − 1024 = 64512','One is already used → additional = <b>64511</b>'],trap:'65536 ports in total (0 counts). “Additional” means subtract the one already in use.'};
+ if(v==='b')return{q:`${base} Suppose the OS only uses the ephemeral range 49152–65535 for source ports. How many <b>additional</b> connections can it open to the same server (${dst}:80)?`,ans:16383,steps:['Ephemeral ports = 65535 − 49152 + 1 = 16384','One already in use → <b>16383</b>'],trap:'Inclusive range: (hi − lo + 1).'};
+ return{q:`${base} Excluding ports 0–1023, how many TCP connections <b>in total</b> (including this one) can the host have open to the same server (${dst}:80)?`,ans:64512,steps:['65536 − 1024 = <b>64512</b> (total, including the existing one)'],trap:'“Total” vs “additional” changes the answer by 1.'};
+}});
+
+add({id:'sw',name:'Stop-and-Wait max data rate',topic:'Reliable transfer',week:7,marks:3,pyq:true,gen(){
+ const Rm=P([4,5,8,10,16,20,25,40,50,100]),tp=P([50,100,150,200,250,300,400,500,800]),F=P([64,100,125,150,200,250,500,1000,1500]);
+ const Tt=F*8/Rm,ans=S.sw(Rm,tp,F);
+ return{q:`A <b>${Rm} Mbps</b> link has a propagation delay of <b>${tp} μs</b>. The transmitter uses Stop-and-Wait. Each frame is <b>${F} bytes</b>. What is the maximum data rate possible (Mbps, 2 decimals)?`,ans,
+ steps:[`T<sub>t</sub> = ${F}×8 bits / ${Rm} Mbps = ${fmt(Tt)} μs`,`Cycle = T<sub>t</sub> + 2T<sub>p</sub> = ${fmt(Tt)} + ${2*tp} = ${fmt(Tt+2*tp)} μs (ACK tx ignored)`,`Efficiency = ${fmt(Tt)}/${fmt(Tt+2*tp)} = ${fmt(rd(Tt/(Tt+2*tp),4))}`,`Rate = ${Rm} × eff = <b>${rd(ans,2)} Mbps</b>`],
+ trap:'2·Tp, not Tp. Shortcut: bits ÷ Mbps = μs.'}}});
+
+add({id:'srbits',name:'Sliding window: sequence-number bits',topic:'Reliable transfer',week:8,marks:4,pyq:true,gen(){
+ let Rm,tp,kB,mode,bits;
+ for(;;){Rm=R(2,10);tp=R(50,200)/100;kB=P([1,2,4]);mode=Math.random()<.8?'SR':'GBN';
+  const vs=[1000,1024].flatMap(kb=>[Math.ceil,Math.floor].map(f=>S.srbits(Rm,tp,kB,mode,kb,f)));
+  if(vs.every(x=>x===vs[0])){bits=vs[0];break;}}
+ const Tt=kB*8000/(Rm*1e6),a=tp/Tt,W=Math.ceil(1+2*a);
+ return{q:`You are designing a sliding window protocol (<b>${mode==='SR'?'Selective Repeat':'Go-Back-N'}</b>) on a <b>${Rm} Mbps</b> link with one-way delay <b>${tp} s</b>. Each frame carries <b>${kB} kB</b>. Minimum number of bits needed for the sequence number?`,ans:bits,
+ steps:[`T<sub>t</sub> = ${kB*8000} bits / ${Rm}×10⁶ = ${fmt(Tt*1000)} ms`,`a = T<sub>p</sub>/T<sub>t</sub> = ${tp*1000}/${fmt(Tt*1000)} = ${fmt(rd(a,2))}`,`Window to keep the pipe full W = 1 + 2a ≈ ${W} frames`,mode==='SR'?`SR needs seq space ≥ 2W = ${2*W} → bits = ⌈log₂(${2*W})⌉ = <b>${bits}</b>`:`GBN needs seq space ≥ W+1 = ${W+1} → bits = ⌈log₂(${W+1})⌉ = <b>${bits}</b>`],
+ trap:'Selective Repeat needs 2W sequence numbers, so add 1 bit. Use 1 + 2a, not a alone. Checked against all 3 past answer keys.'}}});
+
+add({id:'bdp',name:'Min cwnd = BDP (bytes)',topic:'Congestion control',week:9,marks:3,pyq:true,gen(){
+ const Rm=P([5,10,15,20,25,30,40,50,60,80,100]),rtt=P([20,40,50,60,80,100,120,150,200,250,300,400,500]),ans=S.bdp(Rm,rtt);
+ return{q:`In a network with a bottleneck bandwidth of <b>${Rm} Mbps</b> and an RTT of <b>${rtt} ms</b>, what should the minimum congestion window size (in <b>bytes</b>) be to fully utilize the link?`,ans,
+ steps:[`BDP = R × RTT = ${Rm}×10⁶ × ${rtt/1000} = ${fmt(Rm*1e6*rtt/1000)} bits`,`÷ 8 → <b>${fmt(ans)} bytes</b>`],trap:'Use the full RTT, not one-way. Answer in BYTES (divide by 8).'}}});
+
+add({id:'thru',name:'Throughput = cwnd / RTT',topic:'Congestion control',week:9,marks:3,pyq:true,gen(){
+ const cw=R(20,120),rtt=R(10,80)*10,ans=S.thru(cw,rtt);
+ return{q:`A TCP flow has a congestion window of <b>${cw} KB</b> and an RTT of <b>${rtt} ms</b>. Average throughput in Mbps? (2 decimals)`,ans,alts:[S.thru(cw,rtt,1024)],
+ steps:[`cwnd = ${cw} × 1000 × 8 = ${cw*8000} bits`,`Throughput = cwnd / RTT = ${cw*8000} / ${rtt/1000} s = ${fmt(cw*8000/(rtt/1000))} bps`,`= <b>${rd(ans,2)} Mbps</b>`],trap:'The key uses 1 KB = 1000 B (May paper: 60 KB / 600 ms = 0.80). Use 1000.'}}});
+
+add({id:'bbr',name:'BBR bottleneck-bandwidth estimate',topic:'Congestion control',week:9,marks:3,pyq:true,gen(){
+ const r=R(10,100),rt=P([20,50,100,150,200,300]);
+ if(Math.random()<.7)return{q:`In TCP BBR’s bottleneck bandwidth estimation, the ACK arrival rate measured over an epoch gives a delivery rate of <b>${r} Mbps</b>. If RTT<sub>min</sub> is <b>${rt} ms</b>, what is BBR’s current estimate of the bottleneck bandwidth (Mbps)?`,ans:r,steps:['BtlBw = max delivery rate seen in the window (a max filter over ~10 RTTs).',`RTT<sub>min</sub> feeds RTprop, NOT BtlBw → <b>${r} Mbps</b>`],trap:'RTT is a distractor. Don’t multiply or divide by it.'};
+ const ans=r*1e6*rt/1000/8/1000;return{q:`A BBR sender estimates BtlBw = <b>${r} Mbps</b> and RTprop = <b>${rt} ms</b>. What is its estimated BDP in <b>KB</b> (1 KB = 1000 B)?`,ans,steps:[`BDP = BtlBw × RTprop = ${r}×10⁶ × ${rt/1000} = ${fmt(r*1e6*rt/1000)} bits`,`÷ 8 ÷ 1000 = <b>${fmt(rd(ans,3))} KB</b>`],trap:'BBR caps in-flight data at about cwnd_gain (2) × BDP.'};}});
+
+add({id:'bbrgain',name:'BBR gain cycle rate',topic:'Congestion control',week:9,marks:2,pyq:true,gen(){
+ const r=R(5,100),g=P([1.25,1.25,1.2,1.5]),mx=Math.random()<.75;
+ return{q:`A BBR sender is transmitting at <b>${r} Mbps</b>. During a gain cycle it applies a gain factor of <b>${g}</b> to probe for capacity, then reduces its rate by a factor of <b>1/${g}</b> to drain. What is the <b>${mx?'maximum':'minimum'}</b> sending rate during this cycle (Mbps)?`,ans:mx?r*g:r/g,
+ steps:mx?[`Probe phase: ${r} × ${g} = <b>${fmt(r*g)} Mbps</b>`]:[`Drain phase: ${r} × 1/${g} = <b>${fmt(rd(r/g,3))} Mbps</b>`],trap:'Real BBR ProbeBW cycles gains 1.25, 0.75, 1, 1, 1, 1, 1, 1.'}}});
+
+add({id:'reno',name:'TCP Reno cwnd after loss',topic:'Congestion control',week:9,marks:3,pyq:true,gen(){
+ const C=R(5,40)*10,[n,d]=P([[1,2],[3,4],[1,4]]),inc=P([1,2,3]),k=R(2,6),ans=S.reno(C,n/d,inc,k);
+ return{q:`A TCP Reno connection detects congestion when CWND = <b>${C} KB</b>. After a triple duplicate ACK, CWND is reduced to <b>${n}/${d}</b>, and additive increase resumes at <b>+${inc} KB per RTT</b>. CWND after <b>${k} RTTs</b> post-loss (KB)?`,ans,
+ steps:[`After cut: ${C} × ${n}/${d} = ${fmt(C*n/d)} KB`,`+ ${k} × ${inc} = ${k*inc} KB`,`= <b>${fmt(ans)} KB</b>`],trap:'Read the fraction carefully. “Reduced TO 3/4” means multiply by 3/4.'}}});
+
+add({id:'subnets',name:'Subnet / prefix counting',topic:'IP addressing',week:10,marks:3,pyq:true,gen(){
+ const p=R(8,16),q=Math.min(30,p+R(2,10)),v=Math.random();
+ const net=`${R(10,220)}.${R(0,255)&(~((1<<Math.max(0,16-p))-1)&255)}.0.0`;
+ if(v<.45)return{q:`An ISP manages the block <b>${net}/${p}</b> and assigns a customer a smaller /${q} block. How many total /${q} subnets could the ISP create if it subdivided the whole /${p}?`,ans:S.subnets(p,q),steps:[`Bits added = ${q} − ${p} = ${q-p}`,`Subnets = 2^${q-p} = <b>${S.subnets(p,q)}</b>`],trap:'The customer’s exact address is a distractor. Only the prefix lengths matter.'};
+ if(v<.85)return{q:`How many distinct prefixes can a <b>/${p}</b> block be divided into when it is subnetted into <b>/${q}</b> networks?`,ans:S.subnets(p,q),steps:[`2^(${q}−${p}) = 2^${q-p} = <b>${S.subnets(p,q)}</b>`],trap:'2^(difference), not the difference itself.'};
+ const qq=R(20,30);return{q:`How many <b>usable host</b> addresses does a single <b>/${qq}</b> subnet have?`,ans:2**(32-qq)-2,steps:[`Host bits = 32 − ${qq} = ${32-qq}`,`2^${32-qq} − 2 (network + broadcast) = <b>${2**(32-qq)-2}</b>`],trap:'Subtract 2 for usable hosts. (/31 and /32 are special cases.)'};}});
+
+add({id:'nat',name:'NAT public IPs needed',topic:'IP addressing',week:10,marks:3,pyq:true,gen(){
+ const dev=R(10,50)*100+P([0,50,0]),cap=P([150,200,250,290,300,350]),cn=P([60000,80000,90000]),ans=S.nat(dev,cap);
+ return{q:`An organization has <b>${dev} devices</b> on a private network. Each NAT router can handle up to <b>${cn.toLocaleString()} simultaneous connections</b> and can serve <b>${cap} devices</b> comfortably. With one public IP per NAT router, how many public IPs are required?`,ans,
+ steps:[`${dev} / ${cap} = ${fmt(rd(dev/cap,3))}`,`Round UP → <b>${ans}</b>`],trap:'The connection limit is a distractor. Always CEIL.'}}});
+
+add({id:'tcphdr',name:'TCP header length from data offset',topic:'Transport (TCP)',week:8,marks:1,pyq:true,gen(){
+ const n=R(5,15),b='0x'+n.toString(16).toUpperCase()+'0';
+ return{q:`Your parser does:<pre>data_offset_byte = tcp_header[12]\ntcp_header_words = data_offset_byte >> 4\ntcp_header_len   = tcp_header_words * 4</pre>If data_offset_byte = <b>${b}</b>, what is the TCP header length in bytes?`,ans:n*4,steps:[`Upper nibble of ${b} = ${n} (32-bit words)`,`${n} × 4 = <b>${n*4} bytes</b>`],trap:'0x50 → 20 bytes (minimum), 0xF0 → 60 (maximum). The unit is 4-byte words.'}}});
+
+// ---------- extra syllabus coverage ----------
+add({id:'e2e',name:'Store-and-forward end-to-end delay',topic:'Delay & performance',week:3,marks:3,gen(){
+ const L=P([1000,1250,1500,2000]),Rm=P([1,2,5,10]),N=R(1,4),pp=R(1,10),Tt=L*8/(Rm*1000),k=P([1,1,R(2,5)]);
+ const ans=(N+k)*Tt+(N+1)*pp;
+ return{q:`A source sends <b>${k} packet${k>1?'s':''}</b> of <b>${L} bytes</b>${k>1?' each':''}, back-to-back, through <b>${N} store-and-forward router${N>1?'s':''}</b>. Every link is <b>${Rm} Mbps</b> with <b>${pp} ms</b> propagation delay. Ignore processing/queuing. Time (ms) until the destination has received all packets?`,ans,
+ steps:[`T<sub>t</sub> = ${L*8} / ${Rm}×10⁶ = ${fmt(Tt)} ms; links = ${N+1}`,`Pipelined: (links + packets − 1) × T<sub>t</sub> = (${N+1}+${k}−1) × ${fmt(Tt)} = ${fmt((N+k)*Tt)} ms`,`Propagation: ${N+1} × ${pp} = ${(N+1)*pp} ms`,`Total = <b>${fmt(rd(ans,3))} ms</b>`],trap:'Each router must receive the whole packet before forwarding, so T_t is paid on every link.'}}});
+
+add({id:'little',name:'Little’s law / traffic intensity',topic:'Delay & performance',week:3,marks:2,gen(){
+ if(Math.random()<.5){const lam=R(2,20)*100,T=R(5,80);return{q:`Packets arrive at a router at <b>${lam} packets/s</b> and spend an average of <b>${T} ms</b> in the system. By Little’s law, what is the average number of packets in the system?`,ans:lam*T/1000,steps:[`N = λ × T = ${lam} × ${T/1000} = <b>${fmt(lam*T/1000)}</b>`],trap:'Convert ms to s.'};}
+ const L=P([1000,1500,12000]),a=R(1,9)*100,Rm=P([1,2,10]);const I=L*a/(Rm*1e6);return{q:`Packets of <b>${L} bits</b> arrive at <b>${a} packets/s</b> at a <b>${Rm} Mbps</b> link. Traffic intensity La/R? (3 decimals)`,ans:I,steps:[`La/R = ${L}×${a} / ${Rm}×10⁶ = <b>${fmt(rd(I,4))}</b>`,I>1?'> 1 → the queue grows without bound':'< 1 → stable, but delay rises steeply as it approaches 1'],trap:'Intensity ≥ 1 means unbounded queuing delay.'};}});
+
+add({id:'slowstart',name:'Slow start → congestion avoidance',topic:'Congestion control',week:9,marks:3,gen(){
+ const S0=P([8,12,16,20,24,32]),k=R(3,9);let c=1;const seq=[1];for(let i=0;i<k;i++){c=c<S0?Math.min(2*c,S0):c+1;seq.push(c);}
+ return{q:`A TCP sender starts with cwnd = 1 MSS and ssthresh = <b>${S0} MSS</b>. cwnd doubles every RTT in slow start (capped at ssthresh), then grows by +1 MSS per RTT. No losses. What is cwnd (MSS) after <b>${k} RTTs</b>?`,ans:c,steps:[`RTT 0…${k}: ${seq.join(' → ')}`,`<b>${c} MSS</b>`],trap:'Watch the step where doubling would overshoot ssthresh.'}}});
+
+add({id:'rttest',name:'TCP RTT estimation & timeout',topic:'Reliable transfer',week:7,marks:3,gen(){
+ const E=R(80,200),Dv=R(5,30),Sm=E+R(-40,60),a=.125,b=.25;const D2=(1-b)*Dv+b*Math.abs(Sm-E),E2=(1-a)*E+a*Sm,TO=E2+4*D2;const ask=Math.random()<.5;
+ return{q:`EstimatedRTT = <b>${E} ms</b>, DevRTT = <b>${Dv} ms</b>. A new SampleRTT = <b>${Sm} ms</b> arrives. With α = 0.125, β = 0.25, what is the new ${ask?'<b>EstimatedRTT</b>':'<b>TimeoutInterval</b>'} (ms)?`,ans:ask?E2:TO,
+ steps:[`DevRTT = 0.75×${Dv} + 0.25×|${Sm}−${E}| = ${fmt(rd(D2,4))}`,`EstRTT = 0.875×${E} + 0.125×${Sm} = ${fmt(rd(E2,4))}`,`Timeout = EstRTT + 4·DevRTT = ${fmt(rd(TO,4))}`,`Answer: <b>${fmt(rd(ask?E2:TO,3))} ms</b>`],trap:'Update DevRTT using the OLD EstimatedRTT (Kurose order).'}}});
+
+add({id:'wineff',name:'Sliding window throughput',topic:'Reliable transfer',week:8,marks:3,gen(){
+ const W=R(2,40),Rm=P([1,2,5,10]),F=P([500,1000,1500]),tp=R(5,50),Tt=F*8/(Rm*1000),a=tp/Tt,U=Math.min(1,W/(1+2*a));
+ return{q:`A sliding-window sender uses window <b>W = ${W} frames</b> on a <b>${Rm} Mbps</b> link with one-way propagation delay <b>${tp} ms</b>. Frames are <b>${F} bytes</b>. Achieved throughput (Mbps, 3 decimals)?`,ans:U*Rm,steps:[`T<sub>t</sub> = ${fmt(Tt)} ms, a = ${fmt(rd(a,4))}`,`U = min(1, W/(1+2a)) = min(1, ${W}/${fmt(rd(1+2*a,4))}) = ${fmt(rd(U,4))}`,`Throughput = U × R = <b>${fmt(rd(U*Rm,3))} Mbps</b>`],trap:'If W ≥ 1+2a, the link is fully used (U = 1).'}}});
+
+add({id:'netaddr',name:'Network / broadcast address',topic:'IP addressing',week:10,marks:3,text:true,gen(){
+ const p=R(18,29),ip=((R(11,223)<<24)|(R(0,255)<<16)|(R(0,255)<<8)|R(0,255))>>>0,mask=(0xFFFFFFFF<<(32-p))>>>0,net=(ip&mask)>>>0,bc=(net|(~mask>>>0))>>>0,w=P(['network','broadcast','first']);
+ const ans=w==='network'?ip2s(net):w==='broadcast'?ip2s(bc):ip2s(net+1);
+ return{q:`Host <b>${ip2s(ip)}/${p}</b>. What is the <b>${w==='first'?'first usable host':w} address</b> of its subnet?`,ans,
+ steps:[`Mask /${p} = ${ip2s(mask)}; subnet size = 2^${32-p} = ${2**(32-p)} addresses`,`Network = IP AND mask = ${ip2s(net)}`,`Broadcast = network with all host bits set = ${ip2s(bc)}`,`Answer: <b>${ans}</b>`],trap:'Find the octet the mask cuts through, then step in multiples of the block size.'}}});
+
+add({id:'frag',name:'IPv4 fragmentation',topic:'IP addressing',week:10,marks:3,gen(){
+ const tot=P([2000,3000,4000,4500,5000]),mtu=P([576,1000,1500]),pay=tot-20,fp=Math.floor((mtu-20)/8)*8,n=Math.ceil(pay/fp),w=R(0,2);
+ const offs=Array.from({length:n},(_,i)=>i*fp/8),last=pay-(n-1)*fp+20;
+ const qs=[`How many fragments are produced?`,`What is the fragment-offset field value of the <b>2nd</b> fragment?`,`What is the total length (bytes, incl. header) of the <b>last</b> fragment?`];
+ return{q:`An IPv4 datagram of total length <b>${tot} bytes</b> (20-byte header, no options) must cross a link with MTU <b>${mtu} bytes</b>. ${qs[w]}`,ans:[n,offs[1],last][w],
+ steps:[`Payload = ${tot} − 20 = ${pay} B`,`Max data per fragment = ⌊(${mtu}−20)/8⌋×8 = ${fp} B`,`Fragments = ⌈${pay}/${fp}⌉ = ${n}; offsets (8-byte units) = ${offs.join(', ')}`,`Last fragment = ${pay-(n-1)*fp} + 20 = ${last} B`,`Answer: <b>${[n,offs[1],last][w]}</b>`],trap:'Data per fragment must be a multiple of 8. The offset is counted in 8-byte units.'}}});
+
+add({id:'dijkstra',name:'Dijkstra shortest path',topic:'Routing',week:11,marks:3,graph:true,gen(){
+ const N=['A','B','C','D','E','F'],E=new Map(),key=(a,b)=>a<b?a+b:b+a;
+ for(let i=1;i<6;i++){const j=R(0,i-1);E.set(key(N[i],N[j]),R(1,9));}
+ while(E.size<9){const a=N[R(0,5)],b=N[R(0,5)];if(a!==b&&!E.has(key(a,b)))E.set(key(a,b),R(1,9));}
+ const d={},pv={},done={};N.forEach(n=>d[n]=1/0);d.A=0;const order=[];
+ for(let it=0;it<6;it++){let u=null;N.forEach(n=>{if(!done[n]&&(u===null||d[n]<d[u]))u=n;});done[u]=1;order.push(u);
+  for(const[k,w]of E){if(k.includes(u)){const v=k[0]===u?k[1]:k[0];if(d[u]+w<d[v]){d[v]=d[u]+w;pv[v]=u;}}}}
+ let path=['F'];while(path[0]!=='A')path.unshift(pv[path[0]]);
+ const edges=[...E].map(([k,w])=>({a:k[0],b:k[1],w}));
+ return{q:`Using Dijkstra from <b>A</b>, what is the least-cost distance from A to <b>F</b>?<br>Edges: <code>${edges.map(e=>`${e.a}–${e.b}:${e.w}`).join(', ')}</code>`,ans:d.F,edges,
+ steps:[`Visit order: ${order.join(' → ')} (always pick the unvisited node with the smallest tentative distance)`,`Final distances: ${N.map(n=>`${n}=${d[n]}`).join(', ')}`,`Path: ${path.join(' → ')} = <b>${d.F}</b>`],trap:'The least-cost path is not necessarily the one with the fewest hops.'}}});
+
+add({id:'dv',name:'Distance-vector update',topic:'Routing',week:11,marks:2,gen(){
+ const nb=['A','B','C'].map(n=>({n,c:R(1,10),d:R(1,15)})),ans=Math.min(...nb.map(x=>x.c+x.d));
+ return{q:`Router X has neighbours ${nb.map(x=>`<b>${x.n}</b> (link cost ${x.c})`).join(', ')}. They advertise distances to destination Y of ${nb.map(x=>`D<sub>${x.n}</sub>(Y)=${x.d}`).join(', ')}. Using Bellman-Ford, what is D<sub>X</sub>(Y)?`,ans,steps:[...nb.map(x=>`via ${x.n}: ${x.c}+${x.d} = ${x.c+x.d}`),`min = <b>${ans}</b>`],trap:'Add the link cost to the neighbour’s advertised distance, then take the min.'}}});
+
+add({id:'pageload',name:'HTTP page load time (RTTs)',topic:'Application & QoE',week:4,marks:3,gen(){
+ const n=R(3,12),rtt=R(10,100),dns=P([0,0,R(10,60)]),v=P(['np','npk','p','pp']),k=R(2,5);
+ const t={np:2*rtt*(1+n),npk:2*rtt+Math.ceil(n/k)*2*rtt,p:2*rtt+n*rtt,pp:3*rtt}[v]+dns;
+ const desc={np:'non-persistent HTTP, no parallel connections',npk:`non-persistent HTTP with up to ${k} parallel connections`,p:'persistent HTTP without pipelining',pp:'persistent HTTP with pipelining (all objects requested at once)'}[v];
+ const st={np:`(1+${n}) objects × 2 RTT = ${2*rtt*(1+n)}`,npk:`base 2RTT + ⌈${n}/${k}⌉ × 2RTT = ${2*rtt+Math.ceil(n/k)*2*rtt}`,p:`base 2RTT + ${n} × RTT = ${2*rtt+n*rtt}`,pp:`base 2RTT + 1 RTT = ${3*rtt}`}[v];
+ return{q:`A page has a base HTML file referencing <b>${n} small objects</b> on the same server. RTT = <b>${rtt} ms</b>${dns?`, DNS lookup = <b>${dns} ms</b>`:''}. Transmission times are negligible; TCP setup costs 1 RTT, each request/response costs 1 RTT. Using <b>${desc}</b>, total time (ms) to load everything?`,ans:t,steps:[st+' ms',dns?`+ DNS ${dns} → <b>${t} ms</b>`:`<b>${t} ms</b>`],trap:'Non-persistent: every object pays 2 RTT. Persistent: the handshake is paid once.'}}});
+
+add({id:'crc',name:'CRC remainder',topic:'MAC & link layer',week:12,marks:3,text:true,gen(){
+ const g=P(['1011','1101','10011','1001','111','11001']),r=g.length-1;let m='1';const L=R(6,10);for(let i=1;i<L;i++)m+=R(0,1);
+ let a=(m+'0'.repeat(r)).split('').map(Number);const G=g.split('').map(Number);const lines=[];
+ for(let i=0;i<=a.length-G.length;i++){if(a[i]){for(let j=0;j<G.length;j++)a[i+j]^=G[j];lines.push(a.join(''));}}
+ const rem=a.slice(-r).join('');
+ return{q:`Message <b>${m}</b>, generator <b>${g}</b>. What CRC bits are appended? (Enter ${r} bits.)`,ans:rem,steps:[`Append ${r} zeros: ${m}${'0'.repeat(r)}`,`Mod-2 divide by ${g} (XOR wherever the leading bit is 1):<pre>${lines.join('\n')}</pre>`,`Remainder = <b>${rem}</b>; transmitted frame = ${m}${rem}`],trap:'Append (degree) zeros = generator length − 1. XOR, no borrows.'}}});
+
+add({id:'aloha',name:'ALOHA throughput',topic:'MAC & link layer',week:12,marks:2,gen(){
+ const v=R(0,2),Rm=P([1,2,10,100]);
+ if(v===0)return{q:`Maximum throughput (Mbps) of a <b>slotted ALOHA</b> channel of <b>${Rm} Mbps</b>? (3 decimals)`,ans:Rm/Math.E,steps:[`Max efficiency = 1/e ≈ 0.368`,`${Rm} × 0.368 = <b>${rd(Rm/Math.E,3)} Mbps</b>`],trap:'Slotted = 1/e; pure = 1/(2e).'};
+ if(v===1)return{q:`Maximum throughput (Mbps) of a <b>pure ALOHA</b> channel of <b>${Rm} Mbps</b>? (3 decimals)`,ans:Rm/(2*Math.E),steps:[`Max efficiency = 1/(2e) ≈ 0.184`,`<b>${rd(Rm/(2*Math.E),3)} Mbps</b>`],trap:'Pure ALOHA has a 2-slot vulnerable period, so half of slotted.'};
+ const N=R(3,10),p=P([.1,.2,.25]);const s=N*p*(1-p)**(N-1);return{q:`<b>${N}</b> nodes use slotted ALOHA, each transmitting in a slot with probability <b>p = ${p}</b>. Probability that a given slot is a success? (3 decimals)`,ans:s,steps:[`Np(1−p)^(N−1) = ${N}×${p}×${1-p}^${N-1} = <b>${rd(s,4)}</b>`],trap:'Exactly one node transmits; the other N−1 stay silent.'};}});
+
+add({id:'csmacd',name:'CSMA/CD minimum frame size',topic:'MAC & link layer',week:12,marks:3,gen(){
+ const Rm=P([10,100,1000]),dm=P([200,500,1000,2000,2500]),v=2e8,Tp=dm/v,ans=2*Tp*Rm*1e6;
+ return{q:`A CSMA/CD network runs at <b>${Rm} Mbps</b> over a maximum distance of <b>${dm} m</b>; signal speed 2 × 10<sup>8</sup> m/s. Minimum frame size (bits) so collisions are always detected?`,ans,steps:[`T<sub>p</sub> = ${dm}/2×10⁸ = ${fmt(Tp*1e6)} μs`,`L<sub>min</sub> = 2·T<sub>p</sub>·R = 2 × ${fmt(Tp*1e6)} μs × ${Rm} Mbps = <b>${fmt(ans)} bits</b>`],trap:'The sender must still be transmitting when the collision signal returns (2·Tp).'}}});
+
+add({id:'bottleneck',name:'End-to-end throughput (bottleneck)',topic:'Delay & performance',week:3,marks:2,gen(){
+ const Rs=R(1,20)*5,Rc=R(1,20)*5,Rl=R(2,20)*50,n=R(2,10),ans=Math.min(Rs,Rc,Rl/n);
+ return{q:`<b>${n}</b> client-server pairs share one core link of <b>${Rl} Mbps</b> (fairly split). Each server access link is <b>${Rs} Mbps</b>, each client access link <b>${Rc} Mbps</b>. Max throughput per pair (Mbps)?`,ans,steps:[`min(R<sub>s</sub>, R<sub>c</sub>, R/n) = min(${Rs}, ${Rc}, ${fmt(rd(Rl/n,3))}) = <b>${fmt(rd(ans,3))}</b>`],trap:'Throughput is set by the slowest link on the path.'}}});
+
+add({id:'jain',name:'Jain’s fairness index',topic:'Congestion control',week:9,marks:2,gen(){
+ const n=R(2,4),x=Array.from({length:n},()=>R(1,10)),s=x.reduce((a,b)=>a+b),q=x.reduce((a,b)=>a+b*b,0),J=s*s/(n*q);
+ return{q:`${n} flows get throughputs <b>${x.join(', ')}</b> Mbps. Jain’s fairness index? (3 decimals)`,ans:J,steps:[`J = (Σx)² / (n·Σx²) = ${s}² / (${n}×${q}) = <b>${rd(J,3)}</b>`],trap:'1 = perfectly fair; 1/n = one flow takes everything.'}}});
+
+
+
+// w = week, ex = appeared in a past paper (or the same style)
+const MCQ=[
+// ---------- EXAM-PATTERN (seen in both papers) ----------
+{w:11,ex:1,q:'When using Dijkstra’s algorithm to find the shortest path in a graph, which statement is NOT true?',o:['It can find shortest paths within the same graph data structure','Each step visits the unvisited node with the smallest known distance','The shortest path always passes through the least number of vertices','Every edge needs a non-negative weight'],a:2,x:'Least cost ≠ fewest hops. A 3-hop path of cost 3 beats a 1-hop edge of cost 10. B and D describe how Dijkstra works and what it requires.'},
+{w:5,ex:1,q:'The browser connects (the TCP handshake is visible) but the webpage never loads. What is the MOST likely issue?',o:['No send() calls used','Missing HTTP header–body separator \\r\\n\\r\\n','Ports are swapped in bind()','Wrong socket type used'],a:1,x:'The handshake completed, so the socket, bind and listen calls are fine. Without the blank line (\\r\\n\\r\\n) the browser thinks headers are still coming and keeps waiting. (The key picks B.)'},
+{w:5,ex:1,q:'The server prints the GET request in its console but the browser keeps showing “Waiting for localhost…”. Why?',o:['The server didn’t call accept()','The server didn’t send file data back using send()','The browser sent POST instead of GET','A TCP packet was dropped'],a:1,x:'The request was printed, so accept() and recv() worked. The browser waits because no response was sent.'},
+{w:5,ex:1,q:'The server binds successfully but crashes when receiving a request with a segmentation fault at:',c:'bytes_received = recv(c_socket, buffer, BUFFER_SIZE, 0);\nbuffer[bytes_received] = \'\\0\';',o:['recv() returned 0 or -1','BUFFER_SIZE too small','Server used port 8080','Browser sent too many headers'],a:0,x:'On error recv returns −1, so buffer[−1] is written, which is out of bounds. Always check n > 0 before indexing.'},
+{w:5,ex:1,q:'The server crashes while handling incoming data. The error is at:',c:'int n = recv(c_socket, buffer, BUFFER_SIZE, 0);\nbuffer[n] = \'\\0\';\nprintf("%s\\n", buffer);',o:['recv() returned -1, causing invalid indexing','BUFFER_SIZE is too large','The server is not bound to the correct port','The client is using HTTP/2 instead of HTTP/1.1'],a:0,x:'n = −1 → buffer[−1]. (A second bug: if n == BUFFER_SIZE, buffer[n] is one past the end. Use BUFFER_SIZE−1 in recv.)'},
+{w:5,ex:1,q:'You modify the server to read the request, print it and close:',c:'char buffer[1024];\nint n = read(client_fd, buffer, sizeof(buffer));\nprintf("Request:\\n%s\\n", buffer);\nclose(client_fd);',o:['The browser expects an HTTP response, but the server closes without sending one','The buffer is too large, causing a deadlock','read() cannot be used with HTTP traffic; recv() must be used','The server must send a TCP FIN before printf'],a:0,x:'No response was written before close(). read() works fine on sockets (recv with flags = 0 is the same as read).'},
+{w:5,ex:1,q:'The server accepts a connection and immediately closes after reading. The browser shows “Connection reset” or keeps retrying, and the server prints no errors. Most likely reason?',o:['The server does not send any HTTP response before closing the connection','The buffer is too small to hold the request','The browser requires UDP for HTTP','The server must call write() before read()'],a:0,x:'Same pattern: no response was sent. Closing with unread data still in the buffer can trigger an RST, which the browser reports as a connection reset.'},
+{w:5,ex:1,q:'The browser establishes a TCP connection but shows a blank page or keeps loading indefinitely. MOST likely issue?',o:['The server did not call listen()','The HTTP response is missing proper headers (e.g., Content-Type or Content-Length)','The client used IPv6 instead of IPv4','The socket buffer size is too small'],a:1,x:'The connection exists, so listen() was called. Without Content-Length (on a kept-alive connection) or a correct header block, the browser can’t tell where the body ends.'},
+{w:5,ex:1,q:'The server receives and prints the HTTP request, but the browser shows “This site can’t be reached” or keeps loading. Most likely reason?',o:['The server did not call bind()','The server did not send an HTTP response back','The browser used HTTPS instead of HTTP','The request buffer was too small'],a:1,x:'It received the request, so bind() and accept() worked. Again: no response.'},
+// ---------- W1 ----------
+{w:1,q:'Main advantage of packet switching over circuit switching for bursty data traffic?',o:['Guaranteed bandwidth per user','No queuing delay','More users supported via statistical multiplexing','Constant end-to-end delay'],a:2,x:'Bursty users rarely transmit at the same time, so sharing on demand supports more users. The other three are properties of circuit switching.'},
+{w:1,q:'A 1.536 Mbps TDM link is divided into 24 slots. Rate available to each circuit?',o:['64 kbps','1.536 Mbps','128 kbps','32 kbps'],a:0,x:'1536/24 = 64 kbps.'},
+{w:1,q:'An IXP (Internet Exchange Point) is:',o:['A tier-1 ISP backbone router','A facility where multiple ISPs interconnect and exchange traffic','A DNS root server','A home gateway'],a:1,x:'IXPs are where ISPs meet to peer.'},
+{w:1,q:'Which is NOT an end system (host)?',o:['Laptop','Web server','Router','Smartphone'],a:2,x:'Routers are in the network core. They forward packets but don’t run applications at the edge.'},
+// ---------- W2 ----------
+{w:2,q:'PDU names, top to bottom: transport → network → link',o:['segment → datagram → frame','frame → packet → segment','message → frame → datagram','datagram → segment → frame'],a:0,x:'Application: message. Transport: segment. Network: datagram. Link: frame.'},
+{w:2,q:'Which layer adds port numbers?',o:['Network','Transport','Link','Application'],a:1,x:'Ports do process-to-process demultiplexing, which is the transport layer’s job.'},
+{w:2,q:'Switch, router and hub operate (primarily) at which layers?',o:['L2, L3, L1','L3, L2, L1','L2, L2, L1','L3, L3, L2'],a:0,x:'Switch: link (MAC addresses). Router: network (IP addresses). Hub: physical (repeats bits).'},
+{w:2,q:'In Wireshark, the IPv4 header field that tells you whether the payload is TCP or UDP is:',o:['Type of Service','Protocol (6 = TCP, 17 = UDP)','Identification','TTL'],a:1,x:'Protocol field: 1 = ICMP, 6 = TCP, 17 = UDP.'},
+{w:2,q:'An Ethernet frame with EtherType 0x0806 carries:',o:['IPv4','IPv6','ARP','VLAN tag'],a:2,x:'0x0800 = IPv4, 0x0806 = ARP, 0x86DD = IPv6, 0x8100 = 802.1Q.'},
+{w:2,q:'Which OSI layers are folded into the Application layer in the TCP/IP model?',o:['Session & Presentation','Transport & Session','Network & Data link','Physical & Data link'],a:0,x:'OSI has 7 layers. TCP/IP has 5 (or 4); session and presentation are handled by the application.'},
+// ---------- W3 ----------
+{w:3,q:'Which delay component depends on packet length?',o:['Propagation','Transmission','Processing (mostly)','None'],a:1,x:'Transmission delay = L/R. Propagation = d/s and doesn’t depend on L.'},
+{w:3,q:'Traffic intensity La/R approaches 1. What happens?',o:['Queuing delay → 0','Average queuing delay grows very large','Propagation delay doubles','Throughput drops to 0'],a:1,x:'Delay rises steeply as La/R → 1. If it goes above 1, the queue grows without bound.'},
+{w:3,q:'traceroute discovers routers on the path by:',o:['Sending ARP requests','Sending packets with increasing TTL and receiving ICMP Time Exceeded','DNS reverse lookups only','Pinging the broadcast address'],a:1,x:'TTL = 1, 2, 3… Each router that drops a packet at TTL 0 replies with ICMP Time Exceeded.'},
+{w:3,q:'End-to-end throughput of a path of links R1, R2, R3 (no other traffic) is:',o:['R1+R2+R3','average(R1,R2,R3)','min(R1,R2,R3)','max(R1,R2,R3)'],a:2,x:'The bottleneck link sets the throughput.'},
+{w:3,q:'Little’s law states:',o:['N = λ·T','N = λ/T','T = λ·N','λ = N·T'],a:0,x:'Average number in system = arrival rate × average time in system.'},
+// ---------- W4 ----------
+{w:4,q:'Main benefit of persistent HTTP connections?',o:['Encryption','Avoids a new TCP handshake (1 RTT) per object','Enables UDP transport','Removes DNS lookups'],a:1,x:'One TCP connection serves multiple objects.'},
+{w:4,q:'TTFB (Time To First Byte) measures:',o:['Time until the page is fully rendered','Time from sending the request until the first byte of the response arrives','DNS resolution time only','Time to download the largest image'],a:1,x:'TTFB covers network RTT + server processing. Page Load Time (onload) is when the whole page has loaded.'},
+{w:4,q:'A CDN mainly improves web QoE by:',o:['Compressing TCP headers','Serving content from servers close to users (lower RTT, less core load)','Increasing the MTU','Replacing DNS'],a:1,x:'Proximity means lower RTT and higher throughput. DNS is usually what redirects you to the nearby replica.'},
+{w:4,q:'A browser cache sends “If-Modified-Since” and the object hasn’t changed. Server replies:',o:['200 OK with the object','304 Not Modified (no body)','404 Not Found','301 Moved Permanently'],a:1,x:'This is a conditional GET; the server replies 304 with no body.'},
+{w:4,q:'MOS (Mean Opinion Score) is:',o:['An objective packet-loss metric','A subjective quality rating, typically 1 (bad) to 5 (excellent)','A TCP option','A router queue discipline'],a:1,x:'MOS is a QoE measure averaged from user ratings.'},
+{w:4,q:'In DASH video streaming, who picks the bitrate of the next chunk?',o:['The server, based on CPU load','The client, based on measured throughput / buffer level','The router','The CDN DNS server'],a:1,x:'Adaptive bitrate (ABR) logic runs on the client.'},
+// ---------- W5 sockets ----------
+{w:5,q:'Correct TCP server call order:',o:['socket → listen → bind → accept','socket → bind → listen → accept → recv/send → close','socket → connect → accept → send','bind → socket → listen → accept'],a:1,x:'The client side is socket → connect → send/recv → close.'},
+{w:5,q:'accept() returns:',o:['The same listening socket','A NEW socket descriptor dedicated to that client','The client’s port number','0 on success'],a:1,x:'The listening socket keeps accepting other clients; you talk to this client on the new descriptor.'},
+{w:5,q:'recv() returning 0 means:',o:['Error','The peer closed the connection gracefully (EOF)','The buffer is full','Try again'],a:1,x:'0 = orderly shutdown; −1 = error (check errno).'},
+{w:5,q:'After restarting your server, bind() fails with “Address already in use”. Why, and the fix?',o:['Port is privileged; run as root','Old connection in TIME_WAIT; set SO_REUSEADDR before bind','Firewall; disable it','Wrong IP; use 127.0.0.1'],a:1,x:'TIME_WAIT lasts 2·MSL after an active close.'},
+{w:5,q:'Server code sets addr.sin_port = 8080; (no htons). Browser to :8080 gets “connection refused”. Why?',o:['8080 is reserved','The port wasn’t converted to network byte order, so the server listens on a different port','listen() missing','Browser uses UDP'],a:1,x:'On a little-endian machine 8080 = 0x1F90 is stored byte-swapped as 0x901F = 36895. Use htons(8080).'},
+{w:5,q:'A UDP server typically uses:',o:['listen/accept','recvfrom/sendto on a SOCK_DGRAM socket','connect only','SOCK_STREAM'],a:1,x:'UDP is connectionless, so there is no listen/accept. recvfrom tells you who sent each datagram.'},
+{w:5,q:'Client connect() gets “Connection refused” immediately. Most likely:',o:['Server never called listen() / nothing listening on that port (RST)','Network congestion','DNS failure','Buffer too small'],a:0,x:'The host replied with an RST: nothing is listening on that port.'},
+{w:5,q:'The backlog argument in listen(fd, 5) is:',o:['Max total clients ever','Max length of the queue of pending (not yet accepted) connections','Timeout in seconds','Buffer size in KB'],a:1,x:'It is the size of the pending-connection queue.'},
+{w:5,q:'Which call blocks until a client completes the handshake?',o:['bind()','listen()','accept()','socket()'],a:2,x:'accept() returns once a fully established connection is waiting in the queue.'},
+{w:5,q:'recv(fd, buf, BUFFER_SIZE, 0) returns exactly BUFFER_SIZE, then buf[n] = \'\\0\'. Problem?',o:['None','Writes one byte past the end of the buffer (overflow)','recv can’t return BUFFER_SIZE','Null-termination isn’t needed'],a:1,x:'Pass BUFFER_SIZE−1 to recv to leave room for the \\0.'},
+{w:5,q:'One recv() call on a TCP socket is guaranteed to return:',o:['Exactly one HTTP request','Some bytes of the stream: possibly a partial message or several messages','Exactly one TCP segment','The whole file'],a:1,x:'TCP is a byte stream with no message boundaries. Loop until you see \\r\\n\\r\\n or have Content-Length bytes.'},
+// ---------- W6 ----------
+{w:6,q:'A valid HTTP response status line:',o:['HTTP/1.1 200 OK\\r\\n','200 OK HTTP/1.1\\n','GET / HTTP/1.1\\r\\n','OK 200\\r\\n'],a:0,x:'Version SP code SP reason CRLF. “GET / HTTP/1.1” is a request line.'},
+{w:6,q:'The end of HTTP headers is marked by:',o:['A single \\n','An empty line: \\r\\n\\r\\n','Content-Type','Closing the socket'],a:1,x:'Each header line ends with CRLF, and an extra CRLF ends the header block.'},
+{w:6,q:'Resource moved permanently → status?',o:['200','301','404','500'],a:1,x:'301 Moved Permanently (Location header). 302 = found/temporary. 304 = not modified. 400 = bad request. 403 = forbidden. 404 = not found. 500 = server error.'},
+{w:6,q:'DNS normally runs over:',o:['TCP 80','UDP 53 (TCP 53 for large responses/zone transfers)','UDP 67','TCP 443'],a:1,x:'Ports: HTTP 80, HTTPS 443, SSH 22, SMTP 25, DNS 53, DHCP 67/68.'},
+{w:6,q:'Which DNS record gives the mail server for a domain?',o:['A','AAAA','CNAME','MX'],a:3,x:'A = IPv4, AAAA = IPv6, CNAME = alias, MX = mail exchanger, NS = authoritative name server.'},
+{w:6,q:'Typically the local DNS resolver queries root → TLD → authoritative in which style?',o:['Recursive at every level','Iterative (each server refers you to the next)','Broadcast','Multicast'],a:1,x:'Host → local resolver is recursive; local resolver → hierarchy is iterative.'},
+{w:6,q:'How many RTTs before a client can send its HTTP request on a new TCP connection?',o:['0','1 (SYN, SYN-ACK; request goes with/after the ACK)','2','3'],a:1,x:'The request can ride with the third segment of the handshake. Total ≈ 2 RTT + transmission time for a small object.'},
+{w:6,q:'HTTP is stateless. State such as a login session is maintained using:',o:['TCP sequence numbers','Cookies','DNS TTL','IP options'],a:1,x:'Set-Cookie in the response, Cookie in later requests.'},
+{w:6,q:'A TCP socket on a server is identified by ___, while a UDP socket is identified by ___.',o:['4-tuple; (dest IP, dest port)','2-tuple; 4-tuple','port only; IP only','MAC; IP'],a:0,x:'Two TCP clients to :80 get separate sockets. All UDP datagrams to the same dest IP:port arrive on one socket.'},
+{w:6,q:'Why does a UDP checksum receiver add all 16-bit words INCLUDING the checksum?',o:['To compute a CRC','If there’s no error the result is 0xFFFF (all 1s)','To find the length','It doesn’t'],a:1,x:'sum + ~sum = all ones. Any 0 bit means an error was detected.'},
+{w:6,q:'UDP header size?',o:['8 bytes','20 bytes','40 bytes','4 bytes'],a:0,x:'4 fields × 2 B: src port, dst port, length, checksum. The TCP header is ≥ 20 B.'},
+// ---------- W7 ----------
+{w:7,q:'rdt2.1 adds sequence numbers because:',o:['To detect duplicates when ACK/NAK is corrupted and the sender retransmits','For flow control','For congestion control','To order bytes in a stream'],a:0,x:'With a garbled ACK the sender retransmits, and the receiver needs the sequence number to spot the duplicate. rdt3.0 then adds a timer for loss.'},
+{w:7,q:'On timeout, Go-Back-N retransmits ___; Selective Repeat retransmits ___.',o:['all unACKed packets in the window; only the timed-out packet','only one; all','nothing; all','the whole file; one'],a:0,x:'The GBN receiver discards out-of-order packets (cumulative ACK). The SR receiver buffers them (individual ACKs).'},
+{w:7,q:'With k-bit sequence numbers, max window size for GBN and SR:',o:['2^k − 1 and 2^(k−1)','2^k and 2^k','2^(k−1) and 2^k − 1','k and 2k'],a:0,x:'SR needs window ≤ half the sequence space to avoid confusing old frames with new ones.'},
+{w:7,q:'With 3-bit sequence numbers, max SR window?',o:['8','7','4','3'],a:2,x:'2^(3−1) = 4.'},
+{w:7,q:'Stop-and-wait utilization with a = Tp/Tt is:',o:['1/(1+a)','1/(1+2a)','a/(1+2a)','2a'],a:1,x:'U = Tt/(Tt+2Tp). For a window of W: min(1, W/(1+2a)).'},
+{w:7,q:'A TCP receiver gets a segment with seq = 1000 carrying 500 bytes, in order. ACK number sent?',o:['1000','1499','1500','501'],a:2,x:'ACK = the next byte expected (cumulative).'},
+{w:7,q:'TCP fast retransmit is triggered by:',o:['A timeout','3 duplicate ACKs','A RST','rwnd = 0'],a:1,x:'Retransmit the missing segment without waiting for the timer.'},
+{w:7,q:'TCP TimeoutInterval =',o:['EstimatedRTT','2·EstimatedRTT','EstimatedRTT + 4·DevRTT','SampleRTT + DevRTT'],a:2,x:'EstRTT = 0.875·Est + 0.125·Sample; DevRTT = 0.75·Dev + 0.25·|Sample − Est|.'},
+// ---------- W8 ----------
+{w:8,q:'TCP flow control (rwnd) protects:',o:['The network from congestion','The receiver’s buffer from overflow','The sender’s CPU','Routers’ queues'],a:1,x:'rwnd = receiver window. Congestion control (cwnd) protects the network.'},
+{w:8,q:'Effective sending window:',o:['cwnd + rwnd','max(cwnd, rwnd)','min(cwnd, rwnd)','cwnd × rwnd'],a:2,x:'Bytes in flight ≤ min(cwnd, rwnd).'},
+{w:8,q:'Receiver advertises rwnd = 0. Sender:',o:['Closes the connection','Stops sending data but periodically sends zero-window probes','Keeps sending at half rate','Resets cwnd to 1'],a:1,x:'The probes stop the connection deadlocking if the window-update segment is lost.'},
+{w:8,q:'TCP header length range:',o:['8–20 bytes','20–60 bytes','20–40 bytes','40 bytes fixed'],a:1,x:'Data offset is 4 bits counting 32-bit words: 5×4 = 20, 15×4 = 60.'},
+{w:8,q:'Max window from the 16-bit TCP window field (no scaling)?',o:['65,535 bytes','4 GB','1,500 bytes','32,768 bytes'],a:0,x:'The window scale option (shift up to 14) extends it for high-BDP links.'},
+{w:8,q:'Which TCP flags appear in the second segment of the handshake?',o:['SYN','SYN + ACK','ACK','FIN + ACK'],a:1,x:'SYN → SYN-ACK → ACK. Teardown uses FIN/ACK in each direction.'},
+// ---------- W9 ----------
+{w:9,q:'TCP Reno on TIMEOUT:',o:['ssthresh = cwnd/2, cwnd = 1 MSS, slow start','cwnd = cwnd/2, congestion avoidance','cwnd unchanged','ssthresh = cwnd, cwnd = 1'],a:0,x:'Timeout is the severe signal. On 3 dup ACKs: ssthresh = cwnd/2, cwnd = ssthresh (+3), fast recovery.'},
+{w:9,q:'Tahoe vs Reno on 3 duplicate ACKs:',o:['Both cwnd = 1','Tahoe cwnd = 1; Reno halves cwnd (fast recovery)','Tahoe halves; Reno cwnd = 1','Neither changes cwnd'],a:1,x:'Fast recovery is the main thing Reno added over Tahoe.'},
+{w:9,q:'In slow start, cwnd grows:',o:['Linearly, +1 MSS per RTT','Exponentially, doubling every RTT (+1 MSS per ACK)','Cubically','Not at all'],a:1,x:'Until cwnd ≥ ssthresh, then congestion avoidance (+1 MSS/RTT).'},
+{w:9,q:'Why does AIMD converge toward fairness?',o:['Additive increase moves flows equally; multiplicative decrease shrinks the larger flow more','Routers enforce fairness','Flows coordinate','It doesn’t'],a:0,x:'On the throughput plot this traces a sawtooth that converges to the equal-share line.'},
+{w:9,q:'TCP CUBIC’s window growth depends on:',o:['RTT only','Time elapsed since the last loss (cubic function), so it is RTT-independent','Number of duplicate ACKs','rwnd'],a:1,x:'W(t) = C(t−K)³ + Wmax. It plateaus near Wmax, then probes. Default in Linux.'},
+{w:9,q:'TCP BBR is fundamentally:',o:['Loss-based','Delay-only','Model-based: estimates bottleneck bandwidth (BtlBw) and min RTT (RTprop)','Rate-limited by rwnd only'],a:2,x:'Pacing rate ≈ gain × BtlBw; in-flight ≈ cwnd_gain × BDP. Packet loss is not its main signal.'},
+{w:9,q:'BBR computes BtlBw as:',o:['Min of delivery rate','MAX of delivery rate over a window (~10 RTTs)','Average RTT','cwnd/RTT'],a:1,x:'BtlBw = windowed MAX of delivery rate. RTprop = windowed MIN of RTT (~10 s). The two are separate, so RTT is a distractor in BtlBw questions.'},
+{w:9,q:'BBR ProbeBW pacing-gain cycle:',o:['2, 0.5, 1…','1.25, 0.75, then 1 ×6','1.5, 1.5, 1…','0.5, 2, 1…'],a:1,x:'Probe up 25%, then drain 25% to empty any queue it built. Startup gain = 2/ln2 ≈ 2.89.'},
+{w:9,q:'Jain’s fairness index for n flows lies in:',o:['[0,1]','[1/n, 1]','[1, n]','[0, n]'],a:1,x:'J = (Σx)²/(n·Σx²). 1 = all flows equal.'},
+{w:9,q:'Bufferbloat is:',o:['Too-small router buffers causing loss','Excessively large buffers that loss-based TCP fills, causing high latency','DNS cache overflow','TCP header bloat'],a:1,x:'BBR and AQM (e.g., CoDel) target it by keeping in-flight data near the BDP.'},
+{w:9,q:'Two Reno flows with different RTTs share a bottleneck. Typically:',o:['Equal throughput','Shorter-RTT flow gets more throughput','Longer-RTT flow gets more','Both starve'],a:1,x:'This is RTT unfairness: cwnd grows once per RTT, so short-RTT flows grow faster.'},
+// ---------- W10 ----------
+{w:10,q:'Which is a PUBLIC address?',o:['10.20.30.40','172.20.1.1','192.168.5.5','172.32.1.1'],a:3,x:'Private ranges: 10/8, 172.16/12 (172.16–172.31), 192.168/16. 172.32 is outside them.'},
+{w:10,q:'A NAT router’s translation table maps:',o:['MAC ↔ IP','(private IP, private port) ↔ (public IP, public port)','Domain ↔ IP','Port ↔ MAC'],a:1,x:'NAPT uses ports to multiplex many hosts onto one public IP.'},
+{w:10,q:'Forwarding table: 200.23.16.0/20 → if0, 200.23.18.0/23 → if1, default → if2. Dest 200.23.19.5 goes to:',o:['if0','if1','if2','dropped'],a:1,x:'Both entries match; longest prefix match picks /23 (200.23.18.0–200.23.19.255).'},
+{w:10,q:'DHCP message order:',o:['Request, Offer, Discover, ACK','Discover, Offer, Request, ACK','Offer, Discover, ACK, Request','Discover, Request, Offer, ACK'],a:1,x:'DORA. Runs over UDP: client port 68, server port 67.'},
+{w:10,q:'When a router decrements TTL to 0 it:',o:['Forwards anyway','Drops the packet and sends ICMP Time Exceeded to the source','Sends to default route','Fragments it'],a:1,x:'This is what traceroute exploits.'},
+{w:10,q:'IPv6 differs from IPv4 in that:',o:['Addresses are 64-bit','Routers don’t fragment; fixed 40-byte header; no header checksum','It has no TTL equivalent','It uses MAC addresses for routing'],a:1,x:'128-bit addresses. Hop Limit replaces TTL. Fragmentation is done only at the source.'},
+{w:10,q:'/26 subnet mask:',o:['255.255.255.0','255.255.255.128','255.255.255.192','255.255.255.224'],a:2,x:'/25 = .128, /26 = .192, /27 = .224, /28 = .240, /29 = .248, /30 = .252.'},
+{w:10,q:'IPv4 fragment offset is measured in units of:',o:['1 byte','8 bytes','32-bit words','MTU'],a:1,x:'That’s why every fragment’s data (except the last) is a multiple of 8.'},
+{w:10,q:'CIDR’s main benefit:',o:['Encrypting addresses','Flexible prefix lengths → efficient allocation and route aggregation','Bigger addresses','Removing NAT'],a:1,x:'It replaced the wasteful class A/B/C system.'},
+// ---------- W11 ----------
+{w:11,q:'Link-state routing (OSPF) uses ___; distance-vector (RIP) uses ___.',o:['Dijkstra; Bellman-Ford','Bellman-Ford; Dijkstra','BGP; OSPF','Flooding; Dijkstra'],a:0,x:'In LS every router floods link states and runs Dijkstra on the full map. In DV, routers exchange vectors with neighbours.'},
+{w:11,q:'Count-to-infinity is a problem of:',o:['Link-state','Distance-vector (bad news travels slowly)','BGP only','Static routing'],a:1,x:'Poisoned reverse fixes 2-node loops but not longer ones. RIP caps “infinity” at 16 hops.'},
+{w:11,q:'BGP is:',o:['Intra-AS link-state','Inter-AS path-vector, policy-based','A MAC protocol','Intra-AS distance-vector'],a:1,x:'eBGP between ASes, iBGP within one. Routing is driven by policy more than by cost.'},
+{w:11,q:'Routing vs forwarding:',o:['Same thing','Routing = computing paths (control plane); forwarding = moving a packet from input to output port (data plane)','Forwarding = control plane','Routing is done per packet in hardware'],a:1,x:'Forwarding uses the table that routing builds.'},
+{w:11,q:'Naive Dijkstra on n nodes has complexity:',o:['O(n)','O(n²)','O(n³)','O(log n)'],a:1,x:'O(E log V) with a heap.'},
+{w:11,q:'Which can produce oscillations if link cost = carried traffic?',o:['Link-state with load-sensitive costs','Static routes','ARP','DHCP'],a:0,x:'All routers shift to the least-loaded path at once, which then becomes the most loaded.'},
+// ---------- W12 ----------
+{w:12,q:'Max efficiency: slotted vs pure ALOHA',o:['1/e ≈ 0.37 vs 1/(2e) ≈ 0.18','0.5 vs 0.25','1 vs 0.5','0.18 vs 0.37'],a:0,x:'Pure ALOHA has twice the vulnerable period.'},
+{w:12,q:'Why does Wi-Fi use CSMA/CA instead of CSMA/CD?',o:['It’s faster','A wireless node can’t reliably detect collisions while transmitting (own signal swamps others; hidden terminals)','Wi-Fi has no collisions','CD is patented'],a:1,x:'So 802.11 avoids collisions (backoff, optional RTS/CTS) and ACKs every frame.'},
+{w:12,q:'RTS/CTS mainly addresses:',o:['Exposed terminal','Hidden terminal','Fading','MAC spoofing'],a:1,x:'Hidden terminal: A and C can’t hear each other but both reach B. CTS from B silences C.'},
+{w:12,q:'ARP maps:',o:['MAC → IP','IP → MAC (on the local subnet)','Domain → IP','Port → process'],a:1,x:'The request is broadcast to FF:FF:FF:FF:FF:FF; the reply is unicast. MAC addresses are 48 bits.'},
+{w:12,q:'A self-learning switch receives a frame for an unknown destination MAC. It:',o:['Drops it','Floods it on all ports except the incoming one','Sends ARP','Sends it back'],a:1,x:'It learns from the SOURCE MAC → incoming port, then forwards selectively next time.'},
+{w:12,q:'Ethernet has a minimum frame size (64 B) because:',o:['Header overhead','A sender must still be transmitting when a collision from the far end returns (Tt ≥ 2·Tp)','CRC needs it','MTU'],a:1,x:'L_min = 2·Tp·R. At 10 Mbps that’s 512 bits.'},
+{w:12,q:'Binary exponential backoff after the m-th collision chooses K from:',o:['{0,…,m}','{0,…,2^m − 1}, waiting K × 512 bit times','{1,…,m²}','fixed 2^m'],a:1,x:'Ethernet caps m at 10.'},
+{w:12,q:'A CRC with an r-bit remainder (degree-r generator) detects:',o:['Only single-bit errors','All burst errors of length ≤ r (and all odd-bit errors for suitable G)','No burst errors','All errors'],a:1,x:'CRC is stronger than the Internet checksum, so the link layer uses it.'},
+{w:12,q:'Exposed terminal problem:',o:['A node can’t hear a hidden sender','A node needlessly defers because it hears a transmission that wouldn’t actually interfere at its receiver','Signal fading','Too many APs'],a:1,x:'It wastes capacity. The opposite of the hidden terminal problem.'},
+];
+
+
+{
+/* ---------- storage ---------- */
+const K='cn-trainer-v1';let ST={t:{},m:{},log:[],mocks:[]};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)ST=Object.assign(ST,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(ST));}catch(e){}};
+const tst=id=>ST.t[id]||(ST.t[id]={a:0,c:0,s:0});
+const mastered=id=>tst(id).s>=3;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXACT=new Set(['rtt','circuit','ports','srbits','bdp','reno','subnets','nat','tcphdr','slowstart','frag','dijkstra','dv','pageload','csmacd','bbr']);
+
+/* ---------- checking ---------- */
+function check(t,g,raw){
+ const u=String(raw).trim();if(!u)return false;
+ if(t.text){const n=x=>String(x).toLowerCase().replace(/\s|^0x/g,'').replace(/^0+(?=.)/,'');return n(u)===n(g.ans)||n(u.replace(/^0x/i,''))===n(g.ans);}
+ const x=parseFloat(u.replace(/,/g,''));if(isNaN(x))return false;
+ const ok=a=>EXACT.has(t.id)&&Number.isInteger(a)?Math.abs(x-a)<1e-9||Math.abs(x-a)<=Math.abs(a)*0.002&&a>2e5:Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,0.006);
+ return ok(g.ans)||(g.alts||[]).some(ok);
+}
+const show=g=>typeof g.ans==='number'?fmt(rd(g.ans,4)):g.ans;
+function graphSVG(edges){const pos={A:[30,92],B:[140,22],C:[262,32],D:[118,162],E:[250,160],F:[340,98]};
+ return `<svg class="graph" viewBox="0 0 370 180">${edges.map(e=>{const[a,b]=[pos[e.a],pos[e.b]];const mx=a[0]+(b[0]-a[0])*.36,my=a[1]+(b[1]-a[1])*.36;return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-opacity=".35"/><rect x="${mx-9}" y="${my-10}" width="18" height="18" rx="4" fill="var(--panel)"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--acc)">${e.w}</text>`}).join('')}${Object.entries(pos).map(([n,[x,y]])=>`<circle cx="${x}" cy="${y}" r="15" fill="var(--ink)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--bg)">${n}</text>`).join('')}</svg>`;}
+function solHTML(g){return `<ol class="steps">${g.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${g.trap?`<div class="trap"><b>Trap:</b> ${g.trap}</div>`:''}`;}
+function logErr(kind,name,qhtml,your,right){ST.log.unshift({d:new Date().toLocaleDateString(),kind,name,q:qhtml.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,400),your:String(your),right:String(right)});ST.log=ST.log.slice(0,300);}
+
+/* ---------- header ---------- */
+function header(){const ids=T.map(t=>t.id);const m=ids.filter(mastered).length;$('#mpct').textContent=Math.round(100*m/ids.length)+'%';
+ let a=0,c=0;Object.values(ST.t).forEach(s=>{a+=s.a;c+=s.c});Object.values(ST.m).forEach(s=>{a+=s.a;c+=s.c});$('#acc').textContent=a?Math.round(100*c/a)+'%':'–';
+ const now=new Date(),ex=new Date(2027,0,10);$('#dleft').textContent=Math.max(0,Math.ceil((ex-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5));}
+
+/* ---------- drill ---------- */
+let cur=null,curT=null;
+function bench(){const only=$('#pyqonly').checked;$('#bench').innerHTML=T.filter(t=>!only||t.pyq).map(t=>{const s=tst(t.id);const pct=Math.min(100,s.s/3*100);
+ return `<button class="g ${mastered(t.id)?'m':''} ${curT&&curT.id===t.id?'sel':''}" data-id="${t.id}"><span class="n">${t.name}${t.pyq?'<span class="pyq">PYQ</span>':''}</span><span class="s mono">${s.c}/${s.a}</span><span class="bar"><i style="width:${pct}%"></i></span></button>`}).join('');}
+function weakest(){const only=$('#pyqonly').checked;const pool=T.filter(t=>!only||t.pyq);
+ const score=t=>{const s=tst(t.id);return (mastered(t.id)?100:0)+s.s*10+(s.a?100*s.c/s.a/10:0)-(t.pyq?15:0)+Math.random()*8;};
+ return pool.sort((a,b)=>score(a)-score(b))[0];}
+function drill(t){curT=t;cur=t.gen();bench();
+ $('#dcard').innerHTML=`<div class="qmeta">${t.topic} · week ${t.week} · ${t.marks} mark${t.marks>1?'s':''}${t.pyq?' · <b class="pyq">PYQ</b>':''}</div><div class="q">${cur.q}</div>${cur.edges?graphSVG(cur.edges):''}
+ <form class="ans" id="af"><input id="ai" autocomplete="off" placeholder="${t.text?'answer':'number'}" inputmode="${t.text?'text':'decimal'}" aria-label="Your answer"><button class="btn pri">Check</button><button type="button" class="btn" id="reveal">Show solution</button><button type="button" class="btn" id="nx">New numbers</button></form><div class="res" id="res"></div>`;
+ $('#ai').focus();
+ $('#af').onsubmit=e=>{e.preventDefault();grade($('#ai').value)};$('#reveal').onclick=()=>grade(null);$('#nx').onclick=()=>drill(curT);}
+function grade(v){const r=$('#res');if(r.dataset.done)return drill(curT);const s=tst(curT.id);s.a++;const ok=v!==null&&check(curT,cur,v);
+ if(ok){s.c++;s.s++;}else{s.s=0;logErr('Numerical',curT.name,cur.q,v===null?'(revealed)':v,show(cur));}
+ save();header();bench();r.dataset.done=1;r.classList.add('on');
+ r.innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Correct':'Not quite'} · answer: <span class="mono">${esc(show(cur))}</span></div>${solHTML(cur)}<div class="ans"><button class="btn acc" id="nx2">${mastered(curT.id)?'Next weakest type':'Again, new numbers'} (Enter)</button><button class="btn" id="nx3">Same type again</button></div>`;
+ $('#nx2').onclick=()=>drill(mastered(curT.id)?weakest():curT);$('#nx3').onclick=()=>drill(curT);$('#nx2').focus();}
+$('#bench').onclick=e=>{const b=e.target.closest('.g');if(b)drill(T.find(t=>t.id===b.dataset.id));};
+$('#smart').onclick=()=>drill(weakest());$('#shuffle').onclick=()=>drill(P(T));$('#pyqonly').onchange=bench;
+
+/* ---------- mock ---------- */
+const EXMCQ=MCQ.filter(q=>q.ex);
+const BLUE=['prop','rtt','queue','circuit','checksum','ports','sw','bdp','thru','bbr','reno','subnets','subnets','nat','srbits','bbrgain'];
+let tick=null;
+function shuffleArr(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startMock(){
+ const mc=[EXMCQ[0],...shuffleArr(EXMCQ.slice(1)).slice(0,4)];const hdr={mk:'tcphdr'};
+ const items=[...mc.map(q=>({k:'m',q,mk:1})),{k:'n',t:T.find(t=>t.id==='tcphdr'),mk:1},...BLUE.map(id=>{const t=T.find(x=>x.id===id);return{k:'n',t,mk:t.marks}})];
+ if($('#insure').checked)shuffleArr(T.filter(t=>!t.pyq)).slice(0,8).forEach(t=>items.push({k:'n',t,mk:t.marks}));
+ items.forEach(it=>{if(it.k==='n')it.g=it.t.gen();});
+ const total=items.reduce((a,b)=>a+b.mk,0);
+ $('#mockstart').style.display='none';
+ $('#mockpaper').innerHTML=`<div class="sticky"><span class="timer" id="tm"></span><span style="color:var(--mute)">${items.length} questions · ${total} marks</span><button class="btn acc" id="submit">Submit paper</button><button class="btn" id="quit">Abandon</button></div><div class="card">${items.map((it,i)=>it.k==='m'?
+ `<div class="mq" data-i="${i}"><div class="h"><span>Q${i+1} · MCQ</span><span>${it.mk} mark</span></div><div class="q">${esc(it.q.q)}</div>${it.q.c?`<pre>${esc(it.q.c)}</pre>`:''}<div class="opts">${it.q.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}"><b>${'ABCD'[j]}</b><span>${esc(o)}</span></button>`).join('')}</div><div class="res"></div></div>`:
+ `<div class="mq" data-i="${i}"><div class="h"><span>Q${i+1} · ${it.t.name}</span><span>${it.mk} mark${it.mk>1?'s':''}</span></div><div class="q">${it.g.q}</div>${it.g.edges?graphSVG(it.g.edges):''}<div class="ans"><input autocomplete="off" aria-label="Answer to Q${i+1}" inputmode="${it.t.text?'text':'decimal'}"></div><div class="res"></div></div>`).join('')}</div>`;
+ $('#mockpaper').querySelectorAll('.opts').forEach(o=>o.onclick=e=>{const b=e.target.closest('.opt');if(!b||o.dataset.locked)return;o.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');});
+ let left=+$('#mins').value*60;const draw=()=>{const tm=$('#tm');if(!tm)return;tm.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;tm.classList.toggle('low',left<300);};draw();
+ clearInterval(tick);tick=setInterval(()=>{left--;draw();if(left<=0)submit();},1000);
+ $('#submit').onclick=submit;$('#quit').onclick=endMock;
+ function submit(){clearInterval(tick);let got=0;
+  items.forEach((it,i)=>{const box=$(`.mq[data-i="${i}"]`),r=box.querySelector('.res');let ok;
+   if(it.k==='m'){const p=box.querySelector('.opt.pick');const j=p?+p.dataset.j:-1;ok=j===it.q.a;box.querySelector('.opts').dataset.locked=1;
+    box.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.j===it.q.a)o.classList.add('right');else if(o===p)o.classList.add('wrong');});
+    const s=ST.m[it.q.q]||(ST.m[it.q.q]={a:0,c:0});s.a++;if(ok)s.c++;else logErr('MCQ (mock)','W'+it.q.w,it.q.q,j<0?'(blank)':'ABCD'[j],'ABCD'[it.q.a]+'. '+it.q.o[it.q.a]);
+    r.innerHTML=`<span class="tag ${ok?'ok':'bad'}">${ok?'+'+it.mk:'0'}</span> ${esc(it.q.x)}`;}
+   else{const v=box.querySelector('input').value;ok=check(it.t,it.g,v);const s=tst(it.t.id);s.a++;if(ok){s.c++;s.s++;}else{s.s=0;logErr('Numerical (mock)',it.t.name,it.g.q,v||'(blank)',show(it.g));}
+    box.querySelector('input').disabled=true;r.innerHTML=`<span class="tag ${ok?'ok':'bad'}">${ok?'+'+it.mk:'0'}</span> Answer: <b class="mono">${esc(show(it.g))}</b>${solHTML(it.g)}`;}
+   r.classList.add('on');if(ok)got+=it.mk;});
+  ST.mocks.unshift({d:new Date().toLocaleString(),got,total});save();header();
+  $('.sticky').innerHTML=`<span class="score">${got}/${total}</span><span style="color:var(--mute)">${Math.round(100*got/total)}% · wrong answers went to the error log</span><button class="btn acc" id="again">New mock</button>`;
+  $('#again').onclick=()=>{endMock();startMock();};window.scrollTo({top:0});}
+}
+function endMock(){clearInterval(tick);$('#mockpaper').innerHTML='';$('#mockstart').style.display='';hist();}
+function hist(){$('#history').innerHTML=ST.mocks.length?'Past mocks: '+ST.mocks.slice(0,8).map(m=>`<span class="mono">${m.got}/${m.total}</span>`).join(' · '):'No mocks yet. Target: 50/50 twice in a row before exam week.';}
+$('#startmock').onclick=startMock;
+
+/* ---------- concepts ---------- */
+const WK={0:'All weeks',1:'W1 Intro / switching',2:'W2 Layers',3:'W3 Delay',4:'W4 QoE / web',5:'W5 Sockets',6:'W6 App protocols',7:'W7 Reliable transfer',8:'W8 Flow control / TCP',9:'W9 Congestion',10:'W10 IP addressing',11:'W11 Routing',12:'W12 MAC / wireless'};
+$('#wk').innerHTML=Object.entries(WK).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+let cq=null;
+function cpool(){const w=+$('#wk').value,ex=$('#exonly').checked;return MCQ.filter(q=>(!w||q.w===w)&&(!ex||q.ex));}
+function nextC(){const pool=cpool();if(!pool.length){$('#ccard').textContent='No questions for this filter.';return;}
+ const sc=q=>{const s=ST.m[q.q];return (s?s.c*2-s.a*1.2+s.a*.3:-1)+Math.random()*1.5;};cq=pool.sort((a,b)=>sc(a)-sc(b))[0];
+ const order=shuffleArr([0,1,2,3].slice(0,cq.o.length));
+ $('#ccard').innerHTML=`<div class="qmeta">${WK[cq.w]}${cq.ex?' · <b class="pyq">EXAM PATTERN</b>':''}</div><div class="q">${esc(cq.q)}</div>${cq.c?`<pre>${esc(cq.c)}</pre>`:''}<div class="opts">${order.map((j,k)=>`<button class="opt" data-j="${j}"><b>${'ABCD'[k]}</b><span>${esc(cq.o[j])}</span></button>`).join('')}</div><div class="res" id="cres"></div>`;
+ const box=$('#ccard .opts');box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.locked)return;box.dataset.locked=1;const j=+b.dataset.j,ok=j===cq.a;
+  box.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.j===cq.a)o.classList.add('right');else if(o===b)o.classList.add('wrong');});
+  const s=ST.m[cq.q]||(ST.m[cq.q]={a:0,c:0});s.a++;if(ok)s.c++;else logErr('MCQ',WK[cq.w],cq.q,cq.o[j],cq.o[cq.a]);save();header();cstat();
+  $('#cres').classList.add('on');$('#cres').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Correct':'Wrong'}</div><p>${esc(cq.x)}</p><button class="btn acc" id="cn2">Next (Enter)</button>`;$('#cn2').onclick=nextC;$('#cn2').focus();};}
+function cstat(){const pool=cpool();const seen=pool.filter(q=>ST.m[q.q]);const solid=pool.filter(q=>{const s=ST.m[q.q];return s&&s.c>=1&&s.c/s.a>=.75});$('#cstat').textContent=`${solid.length}/${pool.length} solid · ${seen.length} seen`;}
+$('#cnext').onclick=nextC;$('#wk').onchange=()=>{nextC();cstat()};$('#exonly').onchange=()=>{nextC();cstat()};
+
+/* ---------- formulas ---------- */
+const FS=[
+['Delays (W3)',[['Transmission','L / R  (bits ÷ Mbps = μs)'],['Propagation','d / v  (check the exponent!)'],['RTT','2 × one-way'],['Mean packets queued','(avg − min delay) ÷ (L/R)'],['Little’s law','N = λ · T'],['Traffic intensity','La/R (≥ 1 → unbounded)'],['Store & forward, P pkts, N routers','(N+P)·L/R + (N+1)·d_prop'],['Circuit reservation, n switches','(n+1)·prop + n·proc'],['Throughput','min(Rs, Rc, R/n)']]],
+['Reliable transfer (W7–8)',[['a','Tp / Tt'],['Stop-and-wait U','Tt / (Tt + 2Tp) = 1/(1+2a)'],['S&W max rate','R × U'],['Window U','min(1, W/(1+2a))'],['Pipe-filling W','⌈1 + 2a⌉'],['SR seq bits','⌈log₂(2W)⌉'],['GBN seq bits','⌈log₂(W+1)⌉'],['Max window (k bits)','GBN 2^k − 1 · SR 2^(k−1)'],['TCP header','(data-offset nibble) × 4 B; 20–60 B'],['EstRTT','0.875·Est + 0.125·Sample'],['DevRTT','0.75·Dev + 0.25·|S − Est|'],['Timeout','EstRTT + 4·DevRTT']]],
+['Congestion (W9)',[['BDP / min cwnd','R × RTT ÷ 8 bytes'],['Throughput','cwnd × 8 / RTT  (1 KB = 1000 B)'],['Reno 3 dup ACK','cwnd × factor, then +inc per RTT'],['Reno timeout','ssthresh = cwnd/2, cwnd = 1'],['Slow start','×2 per RTT until ssthresh, then +1'],['BBR BtlBw','= max delivery rate (ignore RTT)'],['BBR BDP','BtlBw × RTprop'],['BBR gains','ProbeBW 1.25 / 0.75 / 1×6; startup 2.89'],['Jain','(Σx)² / (n Σx²)']]],
+['Addressing (W10)',[['Subnets /p → /q','2^(q − p)'],['Usable hosts /q','2^(32 − q) − 2'],['NAT public IPs','⌈devices / devices-per-router⌉'],['Extra TCP conns (0–1023 excluded)','65536 − 1024 − 1 = 64511'],['Fragment data','⌊(MTU − 20)/8⌋ × 8'],['Fragment offset','bytes before ÷ 8'],['Private ranges','10/8 · 172.16/12 · 192.168/16']]],
+['Checksum / CRC / MAC (W6, W12)',[['Internet checksum','add 16-bit words, wrap carries, then flip (F − digit)'],['Receiver check','sum incl. checksum = 0xFFFF'],['CRC','append r zeros, XOR-divide, remainder = r bits'],['Slotted / pure ALOHA','1/e ≈ 0.368 · 1/(2e) ≈ 0.184'],['N nodes, prob p','Np(1 − p)^(N−1)'],['CSMA/CD min frame','2 · Tp · R'],['Backoff after m collisions','K ∈ {0 … 2^m − 1}']]],
+['Socket debugging rules (W5)',[['Handshake OK, page never loads','missing \\r\\n\\r\\n / headers'],['Request printed, browser waiting','no send() of a response'],['read → printf → close','no HTTP response sent'],['Segfault at buf[n]','recv returned −1 (or n == size)'],['Connection refused','not listening / no htons'],['Address already in use','TIME_WAIT → SO_REUSEADDR'],['recv() == 0','peer closed']]],
+['HTTP / page load (W4, W6)',[['Non-persistent','2 RTT per object'],['Persistent, no pipelining','2 RTT + N·RTT'],['Persistent, pipelined','2 RTT + 1 RTT'],['k parallel non-persistent','2 RTT + ⌈N/k⌉·2 RTT'],['304','conditional GET, not modified'],['Ports','HTTP 80 · HTTPS 443 · DNS 53 · SMTP 25 · SSH 22 · DHCP 67/68']]],
+];
+$('#fs').innerHTML=FS.map(([h,rows])=>`<div class="card"><h3>${h}</h3><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td class="mono">${esc(b)}</td></tr>`).join('')}</table></div>`).join('');
+
+/* ---------- log ---------- */
+function drawLog(){$('#logn').textContent=`${ST.log.length} mistakes logged. Redo each one in Drill until it’s green.`;
+ $('#logbox').innerHTML=ST.log.length?`<table style="width:100%;border-collapse:collapse" class="stack"><thead><tr><th align="left">When</th><th align="left">Type</th><th align="left">Question</th><th align="left">You</th><th align="left">Correct</th></tr></thead><tbody>${ST.log.map(l=>`<tr style="border-top:1px solid var(--line)"><td data-l="When">${esc(l.d)}</td><td data-l="Type">${esc(l.kind)}<br><small>${esc(l.name)}</small></td><td data-l="Question" style="font-size:14px">${esc(l.q)}</td><td data-l="You" class="mono" style="color:var(--bad)">${esc(l.your)}</td><td data-l="Correct" class="mono" style="color:var(--ok)">${esc(l.right)}</td></tr>`).join('')}</tbody></table>`:'No mistakes yet.';}
+$('#clearlog').onclick=()=>{ST.log=[];save();drawLog();};
+$('#resetall').onclick=e=>{if(e.target.dataset.arm){ST={t:{},m:{},log:[],mocks:[]};save();header();drawLog();bench();e.target.textContent='Reset all progress';delete e.target.dataset.arm;}else{e.target.dataset.arm=1;e.target.textContent='Click again to confirm';}};
+
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#drill').slice(1);const ok=['drill','mock','concepts','formulas','log'].includes(v)?v:'drill';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
+ if(ok==='log')drawLog();if(ok==='mock')hist();if(ok==='concepts'&&!cq){nextC();cstat();}}
+addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement.tagName!=='INPUT'){const b=$('#nx2')||$('#cn2');if(b&&document.activeElement===b)return;}});
+header();bench();drill(weakest());route();
+}
+</script>
+</body></html>

@@ -1,0 +1,1206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{booktabs,array,tabularx}
+\usepackage[inline]{enumitem}
+\newlist{prac}{itemize}{1}\setlist[prac]{leftmargin=2.6em,labelwidth=2.2em,itemsep=2pt}\newcounter{pnum}\newcommand{\pitem}{\stepcounter{pnum}\item[\textbf{P\arabic{pnum}.}]}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{siunitx}
+\usepackage{multicol}
+\sisetup{group-separator={,},group-minimum-digits=4}
+
+\definecolor{acc}{HTML}{FF4F00}
+\definecolor{ink}{HTML}{111111}
+\definecolor{okc}{HTML}{127A3A}
+\definecolor{badc}{HTML}{C0262D}
+\definecolor{soft}{HTML}{F4F4F5}
+\definecolor{blu}{HTML}{0B1F4B}
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Computer Networks --- End-Term Notes}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,backgroundcolor=\color{soft},frame=single,rulecolor=\color{black!15},xleftmargin=4pt,xrightmargin=4pt,showstringspaces=false}
+
+\tcbset{base/.style={enhanced,breakable,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\bfseries\small}}
+\newtcolorbox{idea}{base,colback=blu!4,colframe=blu,title=The idea in plain words}
+\newtcolorbox{formula}{base,colback=acc!6,colframe=acc,title=Formula to remember}
+\newtcolorbox{example}[1]{base,colback=white,colframe=black!55,title={#1}}
+\newtcolorbox{trap}{base,colback=badc!5,colframe=badc,title=Trap}
+\newtcolorbox{pyqbox}{base,colback=acc!3,colframe=acc!80!black,title={Every past-paper version, solved}}
+\newtcolorbox{tryit}{base,colback=okc!5,colframe=okc,title=Try these (answers in Section~\ref{sec:answers})}
+
+\newcommand{\pyq}[1]{\colorbox{acc}{\textcolor{white}{\scriptsize\bfseries PYQ #1}}}
+\newcommand{\ans}[1]{\(\boxed{#1}\)}
+\newcommand{\topic}[3]{\subsection{#1}\label{#2}\vspace{-4pt}{\small\textcolor{black!60}{#3}}\par}
+
+\begin{document}
+
+%================= TITLE =================
+\begin{center}
+{\Huge\bfseries Computer Networks}\\[4pt]
+{\Large End-term notes: every question type, explained and worked}\\[6pt]
+{\small IITM BS --- BSCS4024 \quad$\cdot$\quad Exam: 10 January 2027}
+\end{center}
+\vspace{4pt}
+
+\begin{tcolorbox}[base,colback=soft,colframe=black!40,title=How to use these notes]
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Read one topic: \emph{idea} $\to$ \emph{formula} $\to$ \emph{worked examples}. The orange \emph{Every past-paper version, solved} box works through every past-paper version of that question.
+\item Cover the solution and redo the PYQ example yourself.
+\item Do the \emph{Try these} problems. Check them against Section~\ref{sec:answers}.
+\item Then open the \textbf{CN End-Term Trainer}, find that topic's card under \emph{Drill numericals} and drill it until it says mastered. The trainer gives you fresh numbers forever; these notes give you the understanding.
+\end{enumerate}
+Start with \emph{What the end-term actually looks like} (after the units page): every question in your papers mapped to its type. Part~A is the exam; Part~B is insurance in case they add something new.
+\end{tcolorbox}
+
+
+
+\begin{tcolorbox}[base,colback=badc!5,colframe=badc,title=Warning: three answer keys in your past papers are wrong]
+The site's keys for the checksum questions are wrong. Correct answers (verified by computing them):
+Dec '25 Q5 (\texttt{AAAA,1111,2222,FFEE,0011}) $=\texttt{0x2222}$;\;
+Dec '25 Q26 (same but \texttt{FFED}) $=\texttt{0x2223}$;\;
+May '26 Q11 (\texttt{AAA1,111A,2222,FFEE,0011}) $=\texttt{0x2222}$. Every other key checks out.
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+%================= UNITS =================
+\section*{0. Units, the place most marks are lost}
+\addcontentsline{toc}{section}{0. Units}
+\begin{tabular}{@{}ll@{}}
+\toprule
+1 byte $=$ 8 bits & Frame sizes are in bytes; link rates are in bits/s. Multiply by 8.\\
+1 KB $=$ 1000 bytes & The answer keys use 1000, not 1024. 1 kB $=$ 1000 bytes too.\\
+1 Mbps $=10^6$ bits/s & $\dfrac{\text{bits}}{\text{Mbps}} = \mu\text{s}$ \quad(e.g.\ $1200$ bits $/\,20$ Mbps $=60\,\mu$s)\\[6pt]
+1 ms $=10^{-3}$ s, 1 $\mu$s $=10^{-6}$ s & $\dfrac{\text{bits}}{\text{kbps}} = \text{ms}$\\
+\bottomrule
+\end{tabular}
+
+\textbf{Habit:} before calculating, circle the unit the question asks for (ms? bytes? Mbps?). Before submitting, re-read it.
+
+
+%======================================================================
+\section*{What the end-term actually looks like}
+\addcontentsline{toc}{section}{What the end-term actually looks like}
+
+I went through all 64 questions in your two papers. The Dec '25 file is really \textbf{two sets} (Q1--21 and Q22--42, the same blueprint with different numbers), and May '26 is a third set. So you have \textbf{three} full papers, and all three follow the \textbf{same blueprint}: 21--22 questions, \textbf{50 marks}.
+
+\begin{center}\small
+\begin{tabular}{@{}rlccc c@{}}
+\toprule
+& \textbf{Question type} & \textbf{Dec '25 set A} & \textbf{Dec '25 set B} & \textbf{May '26} & \textbf{Marks}\\
+\midrule
+1 & Propagation delay & Q1 & Q22 & Q7 & 2 / 2 / 1\\
+2 & RTT from one-way & Q2 & Q23 & Q8 & 2 / 2 / 1\\
+3 & Mean packets in queue & Q3 & Q24 & Q9 & 3\\
+4 & Circuit-switch reservation & Q4 & Q25 & Q10 & 3\\
+5 & UDP checksum & Q5 & Q26 & Q11 & 3\\
+6 & Extra TCP connections (ports) & Q6 & Q27 & Q12 & 3\\
+7 & Stop-and-wait max rate & Q7 & Q28 & Q13 & 3\\
+8 & Sliding-window (SR) sequence bits & Q8 & Q29 & Q21 & 3 / 3 / 4\\
+9 & Min cwnd = BDP & Q9 & Q30 & Q14 & 3\\
+10 & Throughput = cwnd/RTT & Q10 & Q31 & Q15 & 3\\
+11 & BBR bottleneck bandwidth & Q11 & Q32 & Q16 & 3\\
+12 & TCP Reno cwnd after loss & Q12 & Q33 & Q17 & 3\\
+13 & Subnets: ISP block $\to$ customer prefix & Q13 & Q34 & Q18 & 3\\
+14 & Prefixes: /p split into /q & Q14 & Q35 & Q19 & 3\\
+15 & NAT public IPs & Q15 & Q36 & Q20 & 3\\
+16 & Dijkstra ``NOT true'' MCQ & Q16 & Q37 & Q1 & 1\\
+17 & HTTP/socket MCQ: page never loads & Q17 & Q38 & Q2 & 1\\
+18 & HTTP/socket MCQ: request printed, no response & Q18 & Q39 & Q3 & 1\\
+19 & Socket MCQ: segfault after \texttt{recv} & Q19 & Q40 & Q4 & 1\\
+20 & TCP header length from data offset & Q20 & Q41 & Q5 & 1\\
+21 & Socket MCQ: read $\to$ close, no response & Q21 & Q42 & Q6 & 2 / 2 / 1\\
+22 & BBR gain-cycle max rate & --- & --- & Q22 & 2\\
+\midrule
+& & 50 marks & 50 marks & 50 marks &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{What this tells you:}
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Numericals are 42--44 of the 50 marks.} The MCQs are 6--8 marks and are nearly word-for-word repeats.
+\item Between papers only the \textbf{numbers} change, plus small twists (a different fraction in Reno, a different exponent in the speed, SR worth 4 marks instead of 3, one new BBR question in May).
+\item By week: W3 delays 4 questions; W6--W8 transport 6; W9 congestion 4--5; W10 addressing 3; W11 routing 1; W5 sockets 4. \textbf{W12 (MAC/wireless) and W4 (QoE) have never been asked}; they are covered in Part~B as insurance.
+\item The most likely next paper is this same table with new numbers, maybe with one or two new templates. Part~A makes the table automatic for you; Part~B covers the new-template risk.
+\end{itemize}
+
+\textbf{How each topic below is laid out:}
+\begin{enumerate*}[label=(\arabic*)]
+\item the idea, \item the formula, \item \textbf{every past-paper version solved} (all three sets), \item \textbf{2--3 extra worked variants} of the twists they could plausibly add, \item the trap, \item 4--6 practice problems with answers in Section~\ref{sec:answers}.
+\end{enumerate*}
+
+%======================================================================
+\part*{Part A --- The exam question types}
+\addcontentsline{toc}{part}{Part A --- The exam question types}
+\section{Delays (Weeks 1 \& 3)}
+
+%----------------------------------------------------------------------
+\topic{Propagation delay and RTT}{t:prop}{Rows 1--2 of the blueprint. 2--4 marks per paper.}
+
+\begin{idea}
+A bit is a signal travelling down a wire or fibre. \textbf{Propagation delay} is the time one bit takes to physically travel from A to B. It depends only on \emph{distance} and \emph{signal speed}, never on packet size or link rate.
+
+\textbf{RTT} (round-trip time) is there and back. With symmetric paths and no processing, RTT $=2\times$ one-way.
+\end{idea}
+
+\begin{formula}
+\[
+T_{\text{prop}}=\frac{d}{v}\ \ (\text{metres} \div \text{m/s} = \text{s};\ \times1000 \to \text{ms})\qquad\qquad \text{RTT}=2\times T_{\text{one-way}}
+\]
+Shortcut: $\dfrac{\text{km}}{v}\times10^{6}$ gives ms directly (since km$\to$m is $\times10^3$ and s$\to$ms is $\times10^3$).
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Working} & \textbf{Answer}\\
+\midrule
+Dec A Q1 & 1300 km, $2\times10^{9}$ m/s & $1.3\times10^{6}/2\times10^{9}=6.5\times10^{-4}$ s & \ans{0.65\text{ ms}}\\
+Dec B Q22 & 1510 km, $2\times10^{6}$ m/s & $1.51\times10^{6}/2\times10^{6}=0.755$ s & \ans{755\text{ ms}}\\
+May Q7 & 1600 km, $3\times10^{6}$ m/s & $1.6\times10^{6}/3\times10^{6}=0.5333$ s & \ans{533.33\text{ ms}}\\
+\midrule
+Dec A Q2 & one-way 35 ms & $2\times35$ & \ans{70\text{ ms}}\\
+Dec B Q23 & one-way 15 ms & $2\times15$ & \ans{30\text{ ms}}\\
+May Q8 & one-way 20 ms & $2\times20$ & \ans{40\text{ ms}}\\
+\bottomrule
+\end{tabular}
+
+Notice: three different exponents ($10^9$, $10^6$, $10^6$) give answers from 0.65 ms to 755 ms. \textbf{That is the whole test: did you read the exponent?}
+\end{pyqbox}
+
+\begin{example}{Variant 1: realistic fibre speed}
+3000 km at $2\times10^{8}$ m/s. \quad $\dfrac{3\times10^{6}}{2\times10^{8}}=0.015$ s $=$ \ans{15\text{ ms}}
+\end{example}
+
+\begin{example}{Variant 2: they ask RTT from a distance}
+2500 km, $2.5\times10^{8}$ m/s, symmetric, no processing. RTT?\quad
+One-way $=2.5\times10^6/2.5\times10^8=0.01$ s $=10$ ms $\Rightarrow$ RTT $=$ \ans{20\text{ ms}}
+\end{example}
+
+\begin{example}{Variant 3: processing delay is \emph{not} zero}
+One-way latency 25 ms; the server takes 2 ms to process before replying. RTT?\quad
+$25+2+25=$ \ans{52\text{ ms}}. (The PYQs always say ``no processing'', so they are just $2\times$.)
+\end{example}
+
+\begin{trap}
+The papers deliberately use $10^{6}$ and $10^{9}$ m/s (real light in fibre is $\approx2\times10^{8}$). Don't ``correct'' the speed. Answer in \textbf{ms}. Accepted ranges in the key were generous (e.g.\ 0.6--0.7), so a correct method with sensible rounding is safe.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem 2000 km at $2\times10^{8}$ m/s. One-way delay (ms)?
+\pitem 1200 km at $3\times10^{6}$ m/s. One-way delay (ms)?
+\pitem 900 km at $3\times10^{9}$ m/s. One-way delay (ms)?
+\pitem 1750 km at $2.5\times10^{8}$ m/s. One-way delay (ms)?
+\pitem One-way latency 42 ms. RTT?
+\pitem RTT is 130 ms on a symmetric path with no processing. One-way latency?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{Mean number of packets in the queue}{t:queue}{Row 3. 3 marks. One subtraction, one division.}
+
+\begin{idea}
+Every packet sees a fixed \emph{base} delay (propagation + transmission) plus a variable \emph{queuing} delay at the router.
+\begin{itemize}[itemsep=1pt]
+\item The \textbf{minimum} delay happens when the queue is empty, so it equals the base delay.
+\item So $\text{average}-\text{minimum}$ is the average time spent \emph{waiting in the queue}.
+\item Each packet already in the queue makes you wait one transmission time $L/R$.
+\end{itemize}
+Waiting time $\div$ time per packet $=$ how many packets are ahead of you, on average.
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\foreach \i in {0,...,4}{\draw[fill=acc!25] (\i*0.7,0) rectangle ++(0.6,0.6);}
+\node at (1.6,-0.35) {\small queued packets, each takes $L/R$ to send};
+\draw[-{Latex}] (3.6,0.3) -- (4.8,0.3);
+\draw[fill=black!10] (4.8,-0.1) rectangle (6.4,0.7); \node at (5.6,0.3) {\small link $R$};
+\draw[-{Latex}] (6.4,0.3) -- (7.5,0.3) node[right]{\small Y};
+\node[left] at (-0.2,0.3) {\small X $\to$ router};
+\end{tikzpicture}
+\end{center}
+
+\begin{formula}
+\[
+N_{\text{queue}}=\frac{T_{\text{avg}}-T_{\min}}{L/R},\qquad \frac{L}{R}\ \text{in ms}=\frac{\text{bits}}{\text{Mbps}\times1000}
+\]
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} ($L$, $R$, min/max/avg) & \textbf{Queuing} & $L/R$ & \textbf{Answer}\\
+\midrule
+Dec A Q3 & 2100 b, 4 Mbps, 25/100/50 ms & $50-25=25$ ms & 0.525 ms & $25/0.525=$ \ans{47.6}\\
+Dec B Q24 & 2000 b, 3 Mbps, 20/120/60 ms & $60-20=40$ ms & 0.667 ms & $40/0.667=$ \ans{60}\\
+May Q9 & 1000 b, 5 Mbps, 20/120/60 ms & $60-20=40$ ms & 0.2 ms & $40/0.2=$ \ans{200}\\
+\bottomrule
+\end{tabular}
+
+The keys accepted ranges (45--50, 55--65), so don't panic over decimals. In none of the three was the max delay used.
+\end{pyqbox}
+
+\begin{example}{Variant 1: packet size given in bytes}
+500-byte packets, 8 Mbps, delay 12 ms (min) to 80 ms (max), average 32 ms.\\
+$L=4000$ bits $\Rightarrow L/R=4000/8\times10^6=0.5$ ms.\quad $N=(32-12)/0.5=$ \ans{40}
+\end{example}
+
+\begin{example}{Variant 2: run it backwards}
+On average 50 packets are queued; $L=1000$ bits, $R=10$ Mbps, min delay 15 ms. Average delay?\\
+Queuing $=50\times(1000/10^7)=50\times0.1=5$ ms $\Rightarrow$ average $=15+5=$ \ans{20\text{ ms}}
+\end{example}
+
+\begin{trap}
+\textbf{Max delay is bait.} Watch $L/R$ units: bits $\div$ Mbps $=\mu$s. 2000 bits / 3 Mbps $=666.7\,\mu$s $=0.667$ ms.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem $L=1500$ bits, $R=3$ Mbps, delays 20 (min), 110 (max), average 45 ms. Mean packets queued?
+\pitem $L=2400$ bits, $R=6$ Mbps, 10 / 90 / 40 ms. Mean packets queued?
+\pitem $L=1200$ bits, $R=2$ Mbps, 30 / 150 / 66 ms. Mean packets queued?
+\pitem 250-byte packets, 4 Mbps, 8 / 70 / 28 ms. Mean packets queued?
+\pitem 20 packets queued on average, $L=1500$ bits, $R=3$ Mbps, min delay 25 ms. Average delay?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{Circuit-switching reservation time}{t:circ}{Row 4. 3 marks. Draw the chain; count links and switches.}
+
+\begin{idea}
+Before data moves in a circuit-switched network, a \emph{reservation request} hops from the source through every switch to the destination. Each \textbf{link} costs one propagation delay. Each \textbf{switch} (not the source, not the destination) costs one processing delay.
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.25cm,every node/.style={font=\small}]
+\node[draw,circle,fill=blu!15] (s) {S};
+\node[draw,rectangle,fill=acc!20,right=of s] (a) {SW1};
+\node[draw,rectangle,fill=acc!20,right=of a] (b) {SW2};
+\node[right=0.5cm of b] (dots) {$\cdots$};
+\node[draw,rectangle,fill=acc!20,right=0.5cm of dots] (n) {SW$n$};
+\node[draw,circle,fill=blu!15,right=of n] (d) {D};
+\draw[-{Latex}] (s)--node[above]{prop}(a);\draw[-{Latex}] (a)--node[above]{prop}(b);\draw[-{Latex}] (n)--node[above]{prop}(d);
+\draw[decorate,decoration={brace,mirror,amplitude=5pt}] ($(a.south west)+(0,-0.15)$)--($(n.south east)+(0,-0.15)$) node[midway,below=6pt]{$n$ switches $\Rightarrow$ $n\times$ proc};
+\end{tikzpicture}
+\end{center}
+
+\begin{formula}
+\[
+n\text{ switches}\ \Rightarrow\ n+1\text{ links}\qquad\qquad T=(n+1)\cdot T_{\text{prop}}+n\cdot T_{\text{proc}}
+\]
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} ($n$, proc, prop) & \textbf{Working} & \textbf{Answer}\\
+\midrule
+Dec A Q4 & 10 switches, 4 ms, 3 ms & $11\times3+10\times4=33+40$ & \ans{73\text{ ms}}\\
+Dec B Q25 & 5 switches, 3 ms, 2 ms & $6\times2+5\times3=12+15$ & \ans{27\text{ ms}}\\
+May Q10 & 6 switches, 3 ms, 3 ms & $7\times3+6\times3=21+18$ & \ans{39\text{ ms}}\\
+\bottomrule
+\end{tabular}
+\end{pyqbox}
+
+\begin{example}{Variant 1: propagation given as a distance}
+5 switches, 1 ms processing each, every link 400 km, signal $2\times10^{8}$ m/s.\\
+Per-link prop $=4\times10^5/2\times10^8=2$ ms.\quad $T=6\times2+5\times1=$ \ans{17\text{ ms}}
+\end{example}
+
+\begin{example}{Variant 2: request \emph{and} confirmation}
+Same as May Q10, but the destination immediately sends a confirmation back along the same path, and each switch also needs 3 ms to process it. Time until the source hears back?\quad
+Each direction $=39$ ms $\Rightarrow$ \ans{78\text{ ms}}. (Only answer this way if the question clearly asks for the round trip.)
+\end{example}
+
+\begin{trap}
+Links $=$ switches $+1$. Source and destination do no processing. If a question says ``hosts'' or ``routers'' instead of ``switches'', it's the same counting.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem 8 switches, processing 2 ms, propagation 4 ms per link.
+\pitem 4 switches, processing 5 ms, propagation 1 ms per link.
+\pitem 3 switches, processing 2 ms, propagation 5 ms per link.
+\pitem 12 switches, processing 1 ms, propagation 2 ms per link.
+\end{prac}
+\end{tryit}
+
+%======================================================================
+\section{UDP and TCP basics (Weeks 6 \& 8)}
+
+\topic{UDP / Internet checksum}{t:cs}{Row 5. 3 marks. Pure hex arithmetic: slow and careful wins.}
+
+\begin{idea}
+The sender adds the data as 16-bit numbers. Whenever a sum overflows 16 bits (exceeds \texttt{FFFF}), the carry is \emph{wrapped around} and added back at the bottom (+1). This is \textbf{one's-complement addition}. Then the sender \textbf{flips every bit}, and that is the checksum.
+
+The receiver adds all the words \emph{plus} the checksum. A number plus its bit-flip is all 1s, so with no error it gets \texttt{FFFF}.
+\end{idea}
+
+\begin{formula}
+\begin{enumerate}[itemsep=1pt]
+\item Add the words one at a time in hex (digit by digit from the right, carrying 16s).
+\item If a sum has 5 hex digits (\texttt{1xxxx}), drop the leading 1 and add 1: $\texttt{1DDCB}\to\texttt{DDCB}+1=\texttt{DDCC}$.
+\item Checksum $=$ flip each hex digit: $d\mapsto\texttt{F}-d$.\\
+\texttt{0$\leftrightarrow$F, 1$\leftrightarrow$E, 2$\leftrightarrow$D, 3$\leftrightarrow$C, 4$\leftrightarrow$B, 5$\leftrightarrow$A, 6$\leftrightarrow$9, 7$\leftrightarrow$8}.
+\item Check: final sum $+$ checksum $=\texttt{FFFF}$.
+\end{enumerate}
+\end{formula}
+
+\begin{pyqbox}
+\textbf{Dec A Q5:} \texttt{AAAA, 1111, 2222, FFEE, 0011}
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+step & add & running sum\\
+\midrule
+start & \texttt{AAAA} & \texttt{AAAA}\\
++ & \texttt{1111} & \texttt{BBBB}\\
++ & \texttt{2222} & \texttt{DDDD}\\
++ & \texttt{FFEE} & \texttt{1DDCB} $\to$ wrap $\to$ \texttt{DDCB}+1 $=$ \texttt{DDCC}\\
++ & \texttt{0011} & \texttt{DDDD}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Flip $\Rightarrow$ \ans{\texttt{0x2222}}. \textcolor{badc}{Site key says \texttt{0x2223}: wrong.}
+
+\textbf{Dec B Q26:} same but \texttt{FFED}: \texttt{DDDD}+\texttt{FFED} $=$ \texttt{1DDCA} $\to$ \texttt{DDCB}; $+$\texttt{0011} $=$ \texttt{DDDC}; flip $\Rightarrow$ \ans{\texttt{0x2223}}. \textcolor{badc}{Key says \texttt{0x2222}: the two Dec keys are swapped.}
+
+\textbf{May Q11:} \texttt{AAA1, 111A, 2222, FFEE, 0011}: \texttt{AAA1}+\texttt{111A} $=$ \texttt{BBBB} (since $1+\texttt{A}=\texttt{B}$ in the last digit), then identical to Dec A $\Rightarrow$ \ans{\texttt{0x2222}}. \textcolor{badc}{Key says \texttt{0x2322}: wrong.}
+\end{pyqbox}
+
+\begin{example}{Variant 1: random-looking words (an IP-header style set)}
+\texttt{4500, 0030, 4422, 4000, 8006}
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+& add & running sum\\
+\midrule
+start & \texttt{4500} & \texttt{4500}\\
++ & \texttt{0030} & \texttt{4530}\\
++ & \texttt{4422} & \texttt{8952}\\
++ & \texttt{4000} & \texttt{C952}\\
++ & \texttt{8006} & \texttt{14958} $\to$ \texttt{4958}+1 $=$ \texttt{4959}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Flip: $4\to B,\ 9\to6,\ 5\to A,\ 9\to6$ $\Rightarrow$ \ans{\texttt{0xB6A6}}.\quad Check: \texttt{4959}+\texttt{B6A6} $=$ \texttt{FFFF} \checkmark
+\end{example}
+
+\begin{example}{Variant 2: wrap-arounds back to back}
+\texttt{FFFF, FFFF, 0001, 1234}\\
+\texttt{FFFF}+\texttt{FFFF} $=$ \texttt{1FFFE} $\to$ \texttt{FFFF};\;
+$+$\texttt{0001} $=$ \texttt{10000} $\to$ \texttt{0001};\;
+$+$\texttt{1234} $=$ \texttt{1235}.\quad Flip $\Rightarrow$ \ans{\texttt{0xEDCA}}
+\end{example}
+
+\begin{example}{Variant 3: receiver side}
+The receiver gets words summing (one's complement) to \texttt{4959} and checksum \texttt{B6A6}. Sum $=$ \texttt{FFFF} $\Rightarrow$ no error detected. If one bit flipped in transit, the total would have a 0 bit $\Rightarrow$ error detected. (It can miss errors that cancel out, e.g.\ two bit flips in the same column going opposite ways.)
+\end{example}
+
+\begin{trap}
+Hex: \texttt{A}=10 \dots\ \texttt{F}=15; a column sum $\ge16$ carries 1. Always do the $+\,$checksum $=\texttt{FFFF}$ check. And in the exam, trust your arithmetic over these PYQ keys.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem \texttt{1234, F00F, 8001, 7FFE, 0101}
+\pitem \texttt{AAAA, 5555, 0001, FFFF, 1000}
+\pitem \texttt{0F0F, F0F0, 1111, 2222}
+\pitem \texttt{8000, 8000, 8000, 8000}
+\pitem A receiver adds all words plus the checksum and gets \texttt{FFEF}. Error or not?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{How many TCP connections? (port counting)}{t:ports}{Row 6. 3 marks. 64511 in all three papers.}
+
+\begin{idea}
+A TCP connection is identified by the \textbf{4-tuple} (src IP, src port, dst IP, dst port). Connecting from the \emph{same} host IP to the \emph{same} server IP:port, only the \textbf{source port} can change. So the number of connections equals the number of usable source ports.
+\end{idea}
+
+\begin{formula}
+Ports 0--65535 $=$ \textbf{65536} ports. Inclusive range $[lo,hi]$ has $hi-lo+1$ ports.\\
+Excluding 0--1023: $65536-1024=64512$ usable.\quad \textbf{Additional} $=64512-1=64511$ (one is already in use).
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Answer}\\
+\midrule
+Dec A Q6 & 192.168.1.10:55000 $\to$ 10.0.0.5:80, exclude 0--1023, additional? & \ans{64511}\\
+Dec B Q27 & identical & \ans{64511}\\
+May Q12 & 192.168.1.11 $\to$ 10.1.0.5 (question then says 10.0.0.5; ignore it) & \ans{64511}\\
+\bottomrule
+\end{tabular}
+\end{pyqbox}
+
+\begin{example}{Variant 1: Linux ephemeral range}
+Source ports allowed only from 32768 to 60999, one already used. Additional?\quad
+$60999-32768+1=28232$ $\Rightarrow$ \ans{28231}
+\end{example}
+\begin{example}{Variant 2: total, not additional}
+Exclude 0--1023. How many simultaneous connections in total? \ans{64512}
+\end{example}
+\begin{example}{Variant 3: server side}
+How many clients can a web server on port 80 serve at once (port-wise)? Each client brings its own (IP, port), so the server is \textbf{not} limited to 65536; the 4-tuples differ. The limit is memory/file descriptors, not ports.
+\end{example}
+
+\begin{tryit}
+\begin{prac}
+\pitem Source ports 49152--65535 only, one in use. Additional connections to the same server:port?
+\pitem Ports 0--1023 excluded: how many connections in total?
+\pitem Excluding 0--1023, the host has \textbf{two} IP addresses it can use as source. Total connections to the same server:port?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{TCP header length from the data-offset byte}{t:hdr}{Row 20. 1 mark.}
+
+\begin{idea}
+Byte 12 of the TCP header holds the \textbf{data offset} in its upper 4 bits. It counts the header length in \textbf{32-bit words} (4 bytes each): \texttt{>> 4} extracts the nibble, \texttt{* 4} converts to bytes. Minimum 5 words (20 B), maximum 15 words (60 B). Anything above 20 B is \emph{options}.
+\end{idea}
+\begin{lstlisting}
+data_offset_byte = tcp_header[12]      # e.g. 0x80
+tcp_header_words = data_offset_byte >> 4
+tcp_header_len   = tcp_header_words * 4
+\end{lstlisting}
+\begin{formula}
+Header $=$ (upper hex digit) $\times4$ bytes.\quad \texttt{0x50}$\to$20,\ \texttt{0x60}$\to$24,\ \texttt{0x70}$\to$28,\ \texttt{0x80}$\to$32,\ \texttt{0xA0}$\to$40,\ \texttt{0xF0}$\to$60.\\
+Options $=$ header $-20$.\quad TCP payload $=$ IP total length $-$ IP header $-$ TCP header.
+\end{formula}
+\begin{pyqbox}
+Dec A Q20 and Dec B Q41: \texttt{0x80} $\to 8\times4=$ \ans{32\text{ B}}.\qquad May Q5: \texttt{0x50} $\to5\times4=$ \ans{20\text{ B}}.\quad Options were always 8 / 16 / 20 / 32 B.
+\end{pyqbox}
+\begin{example}{Variant: payload size}
+IP total length 1500 B, IP header 20 B, TCP data-offset byte \texttt{0x80}. Payload? \quad $1500-20-32=$ \ans{1448\text{ B}}
+\end{example}
+\begin{tryit}
+\begin{prac}
+\pitem \texttt{0xA0}: header length?
+\pitem \texttt{0x70}: how many bytes of options?
+\pitem IP total 1000 B, IP header 20 B, data-offset byte \texttt{0x60}. TCP payload?
+\pitem Why can't a TCP header be 64 bytes?
+\end{prac}
+\end{tryit}
+
+%======================================================================
+\section{Reliable transfer and sliding windows (Weeks 7 \& 8)}
+
+\topic{Stop-and-Wait: maximum data rate}{t:sw}{Row 7. 3 marks.}
+
+\begin{idea}
+Stop-and-wait: send one frame, then sit idle until the ACK returns. One cycle is $T_t$ (pushing the frame onto the link), $T_p$ (the last bit reaching the receiver), and $T_p$ (the ACK coming back; ACK transmission ignored). The link is busy only during $T_t$, so efficiency $=T_t/\text{cycle}$ and max data rate $=$ efficiency $\times R$.
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[yscale=0.55,xscale=1]
+\draw[thick] (0,0) -- (0,-7) node[below]{\small Sender};
+\draw[thick] (5,0) -- (5,-7) node[below]{\small Receiver};
+\fill[acc!35] (0,0) -- (0,-1.2) -- (5,-3.2) -- (5,-2) -- cycle;
+\node at (2.5,-1.6) {\small frame};
+\draw[-{Latex}] (5,-3.2) -- (0,-5.2) node[midway,above,sloped]{\small ACK};
+\draw[decorate,decoration={brace,amplitude=4pt}] (-0.2,-1.2)--(-0.2,0) node[midway,left=5pt]{\small $T_t$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (-0.2,-5.2)--(-0.2,-1.2) node[midway,left=5pt]{\small $2T_p$};
+\node[right] at (5.3,-1) {\small one cycle $=T_t+2T_p$};
+\end{tikzpicture}
+\end{center}
+
+\begin{formula}
+\[
+T_t=\frac{L}{R},\qquad \eta=\frac{T_t}{T_t+2T_p}=\frac{1}{1+2a}\ (a=T_p/T_t),\qquad \text{max rate}=\eta\cdot R
+\]
+Frame bits $\div$ Mbps $=\mu$s, so with $T_p$ in $\mu$s no conversion is needed.
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & $T_t$ & $\eta$ & \textbf{Answer}\\
+\midrule
+Dec A Q7 & 20 Mbps, $T_p=100\,\mu$s, 150 B & $1200/20=60\,\mu$s & $60/260=0.2308$ & \ans{4.62\text{ Mbps}}\\
+Dec B Q28 & 20 Mbps, $T_p=400\,\mu$s, 100 B & $800/20=40\,\mu$s & $40/840=0.0476$ & \ans{0.95\text{ Mbps}}\\
+May Q13 & 20 Mbps, $T_p=400\,\mu$s, 200 B & $1600/20=80\,\mu$s & $80/880=0.0909$ & \ans{1.82\text{ Mbps}}\\
+\bottomrule
+\end{tabular}
+\end{pyqbox}
+
+\begin{example}{Variant 1: big frame, fast link}
+100 Mbps, $T_p=250\,\mu$s, 1500 B. $T_t=12000/100=120\,\mu$s; $\eta=120/(120+500)=0.1935$; rate $=$ \ans{19.35\text{ Mbps}}
+\end{example}
+\begin{example}{Variant 2: propagation given as distance}
+1 Mbps, 2000 km at $2\times10^8$ m/s, 1000 B frames. $T_p=10$ ms, $T_t=8000/10^6=8$ ms. $\eta=8/(8+20)=0.2857$ $\Rightarrow$ \ans{0.29\text{ Mbps}}
+\end{example}
+\begin{example}{Variant 3: ACK transmission time included}
+10 Mbps, $T_p=100\,\mu$s, 500 B data, 50 B ACK. $T_t=400\,\mu$s, $T_{ack}=40\,\mu$s. Cycle $=400+40+200=640\,\mu$s. $\eta=400/640=0.625$ $\Rightarrow$ \ans{6.25\text{ Mbps}}
+\end{example}
+
+\begin{trap}
+$2T_p$, not $T_p$. Bytes $\to$ bits first. If asked ``efficiency'' or ``utilisation'' give $\eta$ (or $\eta\times100\%$), not the rate.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem 10 Mbps, $T_p=200\,\mu$s, 250 B. Max rate?
+\pitem 50 Mbps, $T_p=500\,\mu$s, 1000 B. Max rate?
+\pitem 20 Mbps, $T_p=300\,\mu$s, 500 B. Max rate?
+\pitem 4 Mbps, $T_p=1$ ms, 1000 B. Link utilisation (\%)?
+\pitem 2 Mbps, 1000 km at $2\times10^8$ m/s, 500 B. Max rate?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{Sliding window: how many sequence-number bits?}{t:sr}{Row 8. 3--4 marks; the biggest single question.}
+
+\begin{idea}
+To keep the link busy for a whole cycle $(T_t+2T_p)$ the sender needs $W=1+2a$ frames in flight, each with a distinct sequence number.
+\begin{itemize}[itemsep=1pt]
+\item \textbf{Selective Repeat:} the receiver also buffers a window of $W$, so the sequence space must be $\ge2W$ to tell old from new.
+\item \textbf{Go-Back-N:} the sequence space must be $\ge W+1$.
+\end{itemize}
+$k$ bits give $2^k$ numbers; pick the smallest $k$.
+\end{idea}
+
+\begin{formula}
+\[
+T_t=\frac{\text{frame bits}}{R},\quad a=\frac{T_p}{T_t},\quad W=\lceil1+2a\rceil,\quad k_{\text{SR}}=\lceil\log_2 2W\rceil,\quad k_{\text{GBN}}=\lceil\log_2(W+1)\rceil
+\]
+$2^{9}=512,\ 2^{10}=1024,\ 2^{11}=2048,\ 2^{12}=4096,\ 2^{13}=8192,\ 2^{14}=16384$
+\end{formula}
+
+\begin{pyqbox}
+All three are Selective Repeat (1 kB $=1000$ B; 1024 gives the same bits in every case).
+\begin{center}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & $T_t$ & $a$ & $W$, $2W$ & \textbf{Bits}\\
+\midrule
+Dec A Q8 & 5 Mbps, 1.27 s, 2 kB & 3.2 ms & 396.9 & 795, 1590 & $\le2^{11}$ \ans{11}\\
+Dec B Q29 & 7 Mbps, 1.55 s, 1 kB & 1.143 ms & 1356 & 2714, 5428 & $\le2^{13}$ \ans{13}\\
+May Q21 & 8 Mbps, 1.55 s, 2 kB & 2 ms & 775 & 1551, 3102 & $\le2^{12}$ \ans{12}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Full working for May Q21: $T_t=\dfrac{2000\times8}{8\times10^6}=2$ ms;\; $a=\dfrac{1550}{2}=775$;\; $W=1+1550=1551$;\; $2W=3102$;\; $2^{11}=2048<3102\le4096=2^{12}$ $\Rightarrow$ 12 bits.
+\end{pyqbox}
+
+\begin{example}{Variant 1: same numbers, Go-Back-N}
+May Q21 as GBN: $W+1=1552\le2048$ $\Rightarrow$ \ans{11\text{ bits}} (one fewer than SR).
+\end{example}
+\begin{example}{Variant 2: RTT given instead of one-way delay}
+SR, 12 Mbps, RTT 600 ms, 1.5 kB frames. $T_t=12000/12\times10^6=1$ ms; $2T_p=600$ ms so $W=1+600=601$; $2W=1202\le2048$ $\Rightarrow$ \ans{11}
+\end{example}
+\begin{example}{Variant 3: asked for the window size only}
+5 Mbps, one-way 1.27 s, 2 kB (Dec A numbers). Minimum window to keep the pipe full? \ans{795\text{ frames}}
+\end{example}
+
+\begin{trap}
+Use $1+2a$ (round trip), not $a$. SR: \emph{double} $W$ before $\log_2$. The ``one-way delay'' given is $T_p$. Round $W$ \emph{up}.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem SR, 4 Mbps, one-way 1 s, 2 kB.
+\pitem SR, 10 Mbps, one-way 0.5 s, 1 kB.
+\pitem Same as previous, Go-Back-N.
+\pitem SR, 6 Mbps, one-way 1 s, 2 kB.
+\pitem SR, 16 Mbps, one-way 0.25 s, 4 kB.
+\pitem With 3-bit sequence numbers: max SR window? Max GBN window?
+\end{prac}
+\end{tryit}
+
+%======================================================================
+\section{Congestion control (Week 9)}
+
+\topic{Min congestion window (BDP) and throughput}{t:bdp}{Rows 9--10. 3 + 3 marks.}
+
+\begin{idea}
+TCP may have at most one window (cwnd) of data in flight per RTT, so \textbf{throughput $=$ cwnd / RTT}. To \emph{fill} a link of rate $R$, the window must cover what fits in the pipe during one RTT: the \textbf{bandwidth--delay product} $R\times\text{RTT}$. Same equation, solved for different unknowns.
+\end{idea}
+
+\begin{formula}
+\[
+\text{cwnd}_{\min}=\frac{R\times\text{RTT}}{8}\ \text{bytes}\qquad
+\text{Throughput}=\frac{\text{cwnd}\times8}{\text{RTT}}\qquad(1\text{ KB}=1000\text{ B})
+\]
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Working} & \textbf{Answer}\\
+\midrule
+Dec A Q9 & 30 Mbps, RTT 50 ms & $30\times10^6\times0.05/8$ & \ans{187{,}500\text{ B}}\\
+Dec B Q30 & 25 Mbps, RTT 400 ms & $25\times10^6\times0.4/8$ & \ans{1{,}250{,}000\text{ B}}\\
+May Q14 & 20 Mbps, RTT 400 ms & $20\times10^6\times0.4/8$ & \ans{1{,}000{,}000\text{ B}}\\
+\midrule
+Dec A Q10 & cwnd 86 KB, RTT 450 ms & $688{,}000/0.45$ & \ans{1.53\text{ Mbps}}\\
+Dec B Q31 & cwnd 54 KB, RTT 510 ms & $432{,}000/0.51$ & \ans{0.85\text{ Mbps}}\\
+May Q15 & cwnd 60 KB, RTT 600 ms & $480{,}000/0.6$ & \ans{0.80\text{ Mbps}}\\
+\bottomrule
+\end{tabular}
+\end{pyqbox}
+
+\begin{example}{Variant 1: BDP in segments}
+100 Mbps, RTT 80 ms, MSS 1000 B. BDP $=100\times10^6\times0.08/8=1{,}000{,}000$ B $\Rightarrow$ \ans{1000\text{ segments}}
+\end{example}
+\begin{example}{Variant 2: required window for a target throughput}
+You want 8 Mbps over an RTT of 100 ms. cwnd $=8\times10^6\times0.1/8=100{,}000$ B $=$ \ans{100\text{ KB}}
+\end{example}
+\begin{example}{Variant 3: rwnd caps it}
+cwnd 200 KB but the receiver advertises rwnd $=64$ KB, RTT 100 ms. Window $=\min(200,64)=64$ KB $\Rightarrow$ $512{,}000/0.1=$ \ans{5.12\text{ Mbps}}
+\end{example}
+
+\begin{trap}
+BDP in \textbf{bytes} ($\div8$). Full RTT. 1 KB $=1000$ B: May Q15 is keyed 0.80, while 1024 gives 0.82.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem 40 Mbps, RTT 120 ms. Min cwnd (bytes)?
+\pitem 100 Mbps, RTT 20 ms. Min cwnd (bytes)?
+\pitem 12 Mbps, RTT 250 ms. Min cwnd (bytes)?
+\pitem cwnd 45 KB, RTT 300 ms. Throughput?
+\pitem cwnd 75 KB, RTT 250 ms. Throughput?
+\pitem cwnd 32 KB, RTT 160 ms. Throughput?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{TCP Reno: window after a loss}{t:reno}{Row 12. 3 marks.}
+
+\begin{idea}
+In congestion avoidance TCP adds a fixed amount every RTT (additive increase). On \textbf{3 duplicate ACKs} (a mild loss: later packets still arrive) Reno cuts cwnd by a factor (normally $\tfrac12$; the exam varies it) and keeps growing linearly: the AIMD sawtooth. On a \textbf{timeout} (severe) cwnd drops to 1 MSS and slow start restarts.
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[xscale=0.6,yscale=0.035]
+\draw[-{Latex}] (0,0)--(13,0) node[right]{\small RTT};
+\draw[-{Latex}] (0,0)--(0,220) node[above]{\small cwnd};
+\draw[thick,acc] (0,40)--(4,200)--(4,150)--(9,190)--(9,142)--(12,160);
+\node[right] at (4,205) {\small 3 dup ACKs: $\times$ factor};
+\node at (6.5,130) {\small $+$inc per RTT};
+\end{tikzpicture}
+\end{center}
+
+\begin{formula}
+\[
+\text{cwnd after }k\text{ RTTs}=C\times\text{factor}+k\times\text{inc}
+\]
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Working} & \textbf{Answer}\\
+\midrule
+Dec A Q12 & 200 KB, to $\frac14$, $+3$/RTT, 5 RTTs & $50+15$ & \ans{65\text{ KB}}\\
+Dec B Q33 & 100 KB, to $\frac34$, $+1$/RTT, 3 RTTs & $75+3$ & \ans{78\text{ KB}}\\
+May Q17 & 200 KB, to $\frac34$, $+1$/RTT, 3 RTTs & $150+3$ & \ans{153\text{ KB}}\\
+\bottomrule
+\end{tabular}
+\end{pyqbox}
+
+\begin{example}{Variant 1: textbook halving, counted in MSS}
+cwnd $=40$ MSS at loss (3 dup ACKs), halve, $+1$ MSS per RTT. After 7 RTTs: $20+7=$ \ans{27\text{ MSS}}
+\end{example}
+\begin{example}{Variant 2: timeout instead}
+cwnd $=32$ MSS, then a \textbf{timeout}. ssthresh $=16$, cwnd $=1$, slow start: $1\to2\to4\to8\to16$ (capped at ssthresh) $\to17$. After 5 RTTs: \ans{17\text{ MSS}}
+\end{example}
+
+\begin{trap}
+``Reduced \emph{to} $\frac34$'' means $\times0.75$; ``reduced \emph{by} $\frac34$'' would mean $\times0.25$. Read the preposition. Count exactly $k$ increments.
+\end{trap}
+
+\begin{tryit}
+\begin{prac}
+\pitem 160 KB, to $\frac12$, $+2$ KB/RTT, 4 RTTs.
+\pitem 120 KB, to $\frac34$, $+1$ KB/RTT, 6 RTTs.
+\pitem 300 KB, to $\frac14$, $+5$ KB/RTT, 4 RTTs.
+\pitem 80 KB, reduced \emph{by} $\frac14$, $+2$ KB/RTT, 5 RTTs.
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{TCP BBR: bottleneck bandwidth and gain cycle}{t:bbr}{Rows 11 and 22. 3 + 2 marks. Trick questions: know what BBR measures.}
+
+\begin{idea}
+BBR doesn't wait for loss. It models the path with two separate estimates:
+\begin{itemize}[itemsep=1pt]
+\item \textbf{BtlBw} $=$ the \textbf{maximum delivery rate} seen recently (how fast ACKs come back);
+\item \textbf{RTprop} $=$ the \textbf{minimum RTT} seen recently (the path with empty queues).
+\end{itemize}
+RTT plays no part in BtlBw. BBR paces at gain $\times$ BtlBw and keeps about BDP $=$ BtlBw $\times$ RTprop in flight (cwnd $\approx2\times$BDP). ProbeBW cycles its gain: $1.25$ (probe up), $0.75$ (drain), then $1$ six times. Startup uses gain $2/\ln2\approx2.89$.
+\end{idea}
+
+\begin{formula}
+\[
+\text{BtlBw}=\max(\text{delivery rate})\qquad\text{BDP}=\text{BtlBw}\times\text{RTprop}
+\]
+\[
+\text{rate}_{\max}=\text{rate}\times g_{\text{probe}}\qquad \text{rate}_{\min}=\text{rate}\times g_{\text{drain}}
+\]
+\end{formula}
+
+\begin{pyqbox}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Answer}\\
+\midrule
+Dec A Q11 & delivery rate 84 Mbps, RTT$_{\min}$ 200 ms & \ans{84\text{ Mbps}}\\
+Dec B Q32 & 48 Mbps, RTT$_{\min}$ 100 ms & \ans{48\text{ Mbps}}\\
+May Q16 & 50 Mbps, RTT$_{\min}$ 200 ms & \ans{50\text{ Mbps}}\\
+\midrule
+May Q22 & rate 10 Mbps, gain 1.2 then $\times\frac{1}{1.2}$; max rate? & $10\times1.2=$ \ans{12\text{ Mbps}}\\
+\bottomrule
+\end{tabular}
+The RTT was given every time and never used.
+\end{pyqbox}
+
+\begin{example}{Variant 1: BDP estimate}
+BtlBw 50 Mbps, RTprop 200 ms. BDP $=50\times10^6\times0.2/8=1{,}250{,}000$ B $=$ \ans{1250\text{ KB}}; cwnd cap $\approx2\times$BDP $=2500$ KB.
+\end{example}
+\begin{example}{Variant 2: minimum rate in the cycle}
+May Q22, but asked for the \emph{minimum}: $10\times\frac1{1.2}=$ \ans{8.33\text{ Mbps}}. With real BBR gains (1.25/0.75) at 40 Mbps: max 50, min 30.
+\end{example}
+\begin{example}{Variant 3: several delivery-rate samples}
+Samples over the window: 42, 47, 45, 39 Mbps. BtlBw $=\max=$ \ans{47\text{ Mbps}} (max filter, not the average).
+\end{example}
+
+\begin{tryit}
+\begin{prac}
+\pitem Delivery rate 72 Mbps, RTT$_{\min}$ 80 ms. BtlBw estimate?
+\pitem Same values: BDP estimate in KB?
+\pitem Sending at 40 Mbps, gains 1.25 then 0.75. Max and min rates?
+\pitem Rate 25 Mbps, gain 1.2 then $\times\frac1{1.2}$. Max and min?
+\pitem RTT samples 210, 190, 250, 205 ms. RTprop?
+\end{prac}
+\end{tryit}
+
+%======================================================================
+\section{IP addressing (Week 10)}
+
+\topic{Subnet / prefix counting}{t:sub}{Rows 13--14. 3 + 3 marks.}
+
+\begin{idea}
+In \texttt{172.16.0.0/11} the first 11 bits are fixed (network prefix). Splitting into \texttt{/19} blocks fixes $19-11=8$ more bits; each can be 0 or 1, giving $2^8$ sub-blocks. Inside one \texttt{/q} there are $32-q$ host bits: $2^{32-q}$ addresses, minus 2 (network and broadcast) usable.
+\end{idea}
+\begin{formula}
+\[
+\text{bits added}=q-p\qquad\#\text{subnets}=2^{\,q-p}
+\]
+\[
+\#\text{addresses per }/q=2^{32-q}\qquad\#\text{usable hosts}=2^{32-q}-2
+\]
+\end{formula}
+\begin{pyqbox}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Working} & \textbf{Answer}\\
+\midrule
+Dec A Q13 & 200.8.0.0/12, customer 200.8.4.128/18 & bits added 6; $2^6$ & \ans{64}\\
+Dec B Q34 & 200.8.0.0/10, customer 200.8.4.128/22 & bits added 12; $2^{12}$ & \ans{4096}\\
+May Q18 & 172.16.0.0/11, customer 172.16.32.0/19 & $2^{8}$ & \ans{256}\\
+\midrule
+Dec A Q14 & /12 into /16 & $2^{4}$ & \ans{16}\\
+Dec B Q35 & /10 into /18 & $2^{8}$ & \ans{256}\\
+May Q19 & /11 into /18 & $2^{7}$ & \ans{128}\\
+\bottomrule
+\end{tabular}
+
+Dec A/B Q13/Q34 ask for two things (bits added, then subnets); the key only accepts the \textbf{subnet count}.
+\end{pyqbox}
+
+\begin{example}{Variant 1: hosts per customer block}
+The /19 customer in May Q18: $2^{32-19}=8192$ addresses, \ans{8190} usable hosts.
+\end{example}
+\begin{example}{Variant 2: how many customers of a given size?}
+An ISP has a /16 and each customer needs 500 hosts. Smallest block with $\ge500$ usable: $2^9-2=510$ $\Rightarrow$ /23. Customers $=2^{23-16}=$ \ans{128}
+\end{example}
+\begin{example}{Variant 3: which subnet is an address in?}
+\texttt{172.16.45.10/19}: block size in the 3rd octet $=2^{24-19}=32$ $\Rightarrow$ blocks 0, 32, 64, \dots; 45 lies in 32--63 $\Rightarrow$ network \ans{172.16.32.0/19}, broadcast 172.16.63.255.
+\end{example}
+\begin{trap}
+The customer's address is decoration for the count. It's $2^{(q-p)}$, not $(q-p)$ and not $2^q$.
+\end{trap}
+\begin{tryit}
+\begin{prac}
+\pitem How many /17s in a /9?
+\pitem How many /20s in a /14?
+\pitem Usable hosts in a /27?
+\pitem 10.0.0.0/13 delegated to a customer as 10.4.0.0/21. Bits added, and total /21 subnets?
+\pitem How many /26s in a /16?
+\pitem Network address of \texttt{192.168.10.77/26}?
+\end{prac}
+\end{tryit}
+
+%----------------------------------------------------------------------
+\topic{NAT: how many public IPs?}{t:nat}{Row 15. 3 marks. The easiest 3 marks in the paper.}
+\begin{idea}
+NAT lets many private devices share one public IP. Each NAT router has one public IP and serves some number of devices, so you need enough routers to cover everyone: divide and \textbf{round up}. The ``simultaneous connections'' figure is a distractor.
+\end{idea}
+\begin{formula}
+\(\displaystyle \#\text{public IPs}=\left\lceil\frac{\text{devices}}{\text{devices per router}}\right\rceil\)
+\end{formula}
+\begin{pyqbox}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper} & \textbf{Given} & \textbf{Answer}\\
+\midrule
+Dec A Q15 & 1900 devices, 200/router (90{,}000 conns) & $\lceil9.5\rceil=$ \ans{10}\\
+Dec B Q36 & 2200 devices, 290/router (80{,}000 conns) & $\lceil7.59\rceil=$ \ans{8}\\
+May Q20 & 3200 devices, 290/router (80{,}000 conns) & $\lceil11.03\rceil=$ \ans{12}\\
+\bottomrule
+\end{tabular}
+\end{pyqbox}
+\begin{example}{Variant: both limits matter}
+5000 devices, a router serves 300 devices comfortably and 60{,}000 connections. Each device keeps 250 connections open. By connections: $60000/250=240$ devices per router, which is tighter than 300. $\lceil5000/240\rceil=\lceil20.8\rceil=$ \ans{21}. (Only use the connection figure if the question gives connections \emph{per device}; in the PYQs it never does.)
+\end{example}
+\begin{tryit}
+\begin{prac}
+\pitem 4100 devices, 300 per router, 80{,}000 connections each router.
+\pitem 2400 devices, 240 per router.
+\pitem 7777 devices, 350 per router.
+\pitem 1000 devices, 290 per router, 90{,}000 connections.
+\end{prac}
+\end{tryit}
+
+%======================================================================
+\section{Routing: Dijkstra (Week 11)}
+\topic{Dijkstra's algorithm}{t:dij}{Row 16. 1 mark, the same MCQ in all three sets. Know the algorithm too, in case they add a graph.}
+
+\begin{idea}
+Dijkstra finds the \textbf{least-cost} path from one source to every node when all edge costs are \textbf{non-negative}. Repeatedly: pick the unvisited node with the smallest tentative distance, mark it final, update its neighbours $D(v)=\min(D(v),D(u)+c(u,v))$. Link-state routing (OSPF) runs this.
+\end{idea}
+
+\begin{pyqbox}
+\textbf{All three sets (Dec Q16, Q37; May Q1):} Which is \textbf{NOT} true?\;
+(A) finds shortest paths within the same graph \;(B) always visits the unvisited node with the smallest known distance \;
+\textbf{(C) shortest path always passes through the least number of vertices} \;(D) needs non-negative weights.
+Answer \ans{C}: least cost $\neq$ fewest hops, as Example 1 shows.
+\end{pyqbox}
+
+\begin{example}{Example 1: least cost $\neq$ fewest hops}
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw,fill=blu!15,minimum size=7mm,font=\small},>=Latex]
+\node (A) at (0,0) {A}; \node (C) at (3,-1.6) {C}; \node (B) at (3,1.6) {B};
+\node (D) at (6,1.6) {D}; \node (E) at (9,0) {E};
+\begin{scope}[every node/.style={fill=white,font=\scriptsize\bfseries,text=acc,inner sep=1pt}]
+\draw (A)--node{4}(B); \draw (A)--node{1}(C); \draw (C)--node{2}(B); \draw (B)--node{1}(D);
+\draw (C)--node{5}(D); \draw (D)--node{3}(E); \draw (C)--node{8}(E);
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Step & Visit & A & B & C & D & E\\
+\midrule
+0 & A & \textbf{0} & 4 & 1 & $\infty$ & $\infty$\\
+1 & C (1) & & 3 (via C) & \textbf{1} & 6 & 9\\
+2 & B (3) & & \textbf{3} & & 4 (via B) & 9\\
+3 & D (4) & & & & \textbf{4} & 7 (via D)\\
+4 & E (7) & & & & & \textbf{7}\\
+\bottomrule
+\end{tabular}
+
+A$\to$E $=$ \ans{7} via A--C--B--D--E (4 hops), while the 2-hop A--C--E costs 9.
+\end{example}
+
+\begin{example}{Example 2: a second graph, start to finish}
+Edges: A--B 1, A--C 5, B--C 2, B--D 6, C--D 1, D--E 2, C--E 7.
+\begin{itemize}[itemsep=0pt]
+\item Visit A(0): B$=1$, C$=5$.
+\item Visit B(1): C$=\min(5,1+2)=3$, D$=1+6=7$.
+\item Visit C(3): D$=\min(7,3+1)=4$, E$=3+7=10$.
+\item Visit D(4): E$=\min(10,4+2)=6$.
+\item Visit E(6).
+\end{itemize}
+A$\to$E $=$ \ans{6} via A--B--C--D--E.
+\end{example}
+
+\begin{tryit}
+\begin{prac}
+\pitem Edges A--B 7, A--C 2, C--D 3, D--B 1, B--E 2, D--E 6. Least cost A$\to$E and path?
+\pitem Edges A--B 2, A--C 6, B--C 3, B--D 8, C--D 2, C--E 9, D--E 3. Least cost A$\to$E and path?
+\pitem Why does Dijkstra need non-negative weights? (One sentence.)
+\end{prac}
+\end{tryit}
+
+%======================================================================
+\section{Sockets and HTTP debugging MCQs (Weeks 5 \& 6)}
+\topic{Reading the symptom}{t:sock}{Rows 17--19 and 21. 5--6 marks per paper. They all ask: which step of the client--server conversation is missing?}
+
+\begin{idea}
+A C web server runs:
+\[
+\texttt{socket}\to\texttt{bind}\to\texttt{listen}\to\texttt{accept}\to\texttt{recv}\to\texttt{send}\to\texttt{close}
+\]
+The browser connects (TCP handshake), sends \texttt{GET / HTTP/1.1}\dots, then waits for:
+\begin{lstlisting}
+HTTP/1.1 200 OK\r\n
+Content-Type: text/html\r\n
+Content-Length: 13\r\n
+\r\n                      <- blank line ends the headers
+<h1>Hello</h1>
+\end{lstlisting}
+\textbf{The method:} every symptom proves some steps worked. Any option blaming a step that \emph{provably succeeded} is wrong.
+\end{idea}
+
+\begin{pyqbox}
+Every socket/HTTP MCQ from the three sets:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper} & \textbf{Symptom} & \textbf{Answer and why}\\
+\midrule
+Dec Q17, Q38 & Handshake visible, page never loads. Options: no send() / missing \texttt{\textbackslash r\textbackslash n\textbackslash r\textbackslash n} / ports swapped in bind / wrong socket type & \textbf{Missing \texttt{\textbackslash r\textbackslash n\textbackslash r\textbackslash n}}. The handshake rules out bind and socket-type problems; without the blank line the browser waits for more headers.\\
+May Q2 & Connected, blank page / loads forever & \textbf{Response missing proper headers} (Content-Type / Content-Length). listen() clearly worked.\\
+Dec Q18, Q39 & Server prints the GET; browser ``Waiting for localhost\dots'' & \textbf{Didn't \texttt{send()} file data back}. Printing proves accept/recv worked.\\
+May Q3 & Server prints the request; ``can't be reached'' / loading & \textbf{No HTTP response sent back}.\\
+Dec Q19, Q40 & Segfault at \texttt{buffer[bytes\_received]='\textbackslash 0'} & \textbf{recv() returned 0 or $-1$} $\Rightarrow$ \texttt{buffer[-1]}.\\
+May Q4 & Crash at \texttt{buffer[n]='\textbackslash 0'} after \texttt{recv} & \textbf{recv() returned $-1$, invalid index}.\\
+Dec Q21, Q42 & \texttt{read} $\to$ \texttt{printf} $\to$ \texttt{close}; loads forever; request printed fine & \textbf{Browser expects a response; server closes without sending one}. (``read() can't be used'' is false.)\\
+May Q6 & Same code; ``connection reset'' / retrying; no server errors & \textbf{No HTTP response before closing}.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pattern: five of the eight answers are ``no response'' or ``malformed response''; the other three are ``recv returned $-1$''.
+\end{pyqbox}
+
+\begin{example}{Variant 1: htons}
+\texttt{addr.sin\_port = 8080;} (no \texttt{htons}). Browser to \texttt{:8080} gets ``connection refused''.\\
+On a little-endian machine 8080 $=$ \texttt{0x1F90} is stored byte-swapped and read as \texttt{0x901F} $=36895$, so the server is listening on a different port. Fix: \texttt{htons(8080)}.
+\end{example}
+\begin{example}{Variant 2: buffer full}
+\texttt{n = recv(fd, buf, sizeof(buf), 0); buf[n]='\textbackslash 0';} with a large request. If $n=$ \texttt{sizeof(buf)}, \texttt{buf[n]} is one past the end: buffer overflow. Fix: \texttt{recv(fd, buf, sizeof(buf)-1, 0)}.
+\end{example}
+\begin{example}{Variant 3: restart error}
+Restarting the server immediately: \texttt{bind: Address already in use}. The old connection is in TIME\_WAIT (lasts $2\times$MSL). Fix: \texttt{setsockopt(SO\_REUSEADDR)} before \texttt{bind}.
+\end{example}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symptom} & \textbf{Answer}\\
+\midrule
+``Connection refused'' & Nothing listening (no \texttt{listen()} / wrong port / no \texttt{htons})\\
+Hangs, server never prints anything & \texttt{accept()} not called (the kernel completes the handshake, but nobody reads)\\
+\texttt{recv()} returns 0 & Peer closed the connection gracefully\\
+Second browser tab hangs while the first is open & Iterative server handles one client at a time (no fork/thread)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tryit}
+\begin{prac}
+\pitem Server sets \texttt{sin\_port = 8080} without \texttt{htons}; browser gets ``connection refused''. Why?
+\pitem Server sends \texttt{"HTTP/1.1 200 OK\textbackslash r\textbackslash nContent-Type: text/html\textbackslash r\textbackslash n<h1>Hi</h1>"}; the browser spins. What's missing?
+\pitem What does \texttt{accept()} return, and what happens to the listening socket?
+\pitem Server calls \texttt{listen()} but never \texttt{accept()}. What does the browser see?
+\end{prac}
+\end{tryit}
+
+\part*{Part B --- Insurance: syllabus topics not yet examined}
+\addcontentsline{toc}{part}{Part B --- Insurance topics}
+\section{Insurance topics: one worked example each}
+
+These haven't appeared yet, but they are in the syllabus and are classic exam numericals. Each has a drill card in the trainer.
+
+\subsection{Store-and-forward and transmission delay (W3)}
+\begin{formula}
+Transmission $T_t=L/R$. With $N$ routers ($N+1$ links), $P$ packets sent back-to-back:\quad
+$T=(N+P)\,T_t+(N+1)\,T_{\text{prop}}$
+\end{formula}
+\begin{example}{Example}
+1 packet, 1500 B, 2 routers, 10 Mbps links, 2 ms propagation each. $T_t=12000/10^7=1.2$ ms. $T=3\times1.2+3\times2=$ \ans{9.6\text{ ms}}
+\end{example}
+
+\subsection{Little's law and traffic intensity (W3)}
+\(N=\lambda T\) (packets in system $=$ arrival rate $\times$ time in system). Traffic intensity $La/R$: near 1 the delay explodes; above 1 the queue grows forever.\\
+Example: 500 pkt/s, 40 ms each $\Rightarrow N=500\times0.04=$ \ans{20}.
+
+\subsection{HTTP page-load time in RTTs (W4)}
+Assume TCP setup $=1$ RTT, each request/response $=1$ RTT, transmission negligible; base page plus $N$ objects:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Non-persistent, serial & $2\text{RTT}\times(N+1)$\\
+Non-persistent, $k$ parallel & $2\text{RTT}+\lceil N/k\rceil\cdot2\text{RTT}$\\
+Persistent, no pipelining & $2\text{RTT}+N\cdot\text{RTT}$\\
+Persistent, pipelined & $2\text{RTT}+1\text{RTT}$\\\bottomrule
+\end{tabular}
+\end{center}
+Example: $N=5$, RTT $=20$ ms: serial non-persistent $=240$ ms; persistent $=140$ ms; pipelined $=$ \ans{60\text{ ms}}.
+
+\subsection{Slow start (W9)}
+cwnd starts at 1 MSS and doubles every RTT until it reaches ssthresh, then grows $+1$ per RTT.\\
+Example: ssthresh $=16$; RTTs: $1\to2\to4\to8\to16\to17\to18$. After 6 RTTs: \ans{18\text{ MSS}}. Timeout: ssthresh $=$ cwnd$/2$, cwnd $=1$. 3 dup ACKs (Reno): cwnd halves; Tahoe goes back to 1.
+
+\subsection{TCP RTT estimation and timeout (W7)}
+\begin{formula}
+$\text{DevRTT}=0.75\,\text{Dev}+0.25\,|S-\text{Est}|$;\quad $\text{EstRTT}=0.875\,\text{Est}+0.125\,S$;\quad $\text{Timeout}=\text{Est}+4\,\text{Dev}$
+\end{formula}
+Example: Est $=100$, Dev $=10$, Sample $=140$: Dev $=7.5+10=17.5$;\; Est $=87.5+17.5=105$;\; Timeout $=105+70=$ \ans{175\text{ ms}}.
+
+\subsection{Distance vector / Bellman--Ford (W11)}
+\(D_x(y)=\min_v\{c(x,v)+D_v(y)\}\). Example: neighbours A (cost 2, says 7), B (cost 5, says 3), C (cost 1, says 9): $\min(9,8,10)=$ \ans{8} via B. Weakness: \emph{count-to-infinity} when a link breaks (bad news travels slowly); poisoned reverse helps for 2-node loops.
+
+\subsection{IPv4 fragmentation (W10)}
+\begin{formula}
+Data per fragment $=\lfloor(\text{MTU}-20)/8\rfloor\times8$.\quad Offset $=$ (data bytes before it)$/8$.
+\end{formula}
+Example: 4000 B datagram (3980 B data), MTU 1500 $\Rightarrow$ 1480 B per fragment $\Rightarrow$ 3 fragments: 1480, 1480, 1020 bytes of data; offsets $0,185,370$; last fragment total length $=1040$ B.
+
+\subsection{CRC (W12)}
+Append $r$ zeros ($r=$ generator length $-1$), divide by the generator using XOR (no borrows); the remainder is the CRC.
+\begin{example}{Example: message \texttt{1101011011}, generator \texttt{10011} ($r=4$)}
+\begin{lstlisting}
+11010110110000   <- message + 0000
+10011            XOR
+ 1001110110000 ... (keep XOR-ing at every leading 1)
+remainder = 1110
+\end{lstlisting}
+Transmitted frame: \texttt{1101011011\,1110}. CRC $=$ \ans{\texttt{1110}}
+\end{example}
+
+\subsection{MAC: ALOHA and CSMA/CD (W12)}
+Slotted ALOHA max efficiency $1/e\approx0.368$; pure ALOHA $1/(2e)\approx0.184$. With $N$ nodes each sending with probability $p$: success $=Np(1-p)^{N-1}$.\\
+CSMA/CD minimum frame: $L_{\min}=2\,T_p\,R$. Example: 10 Mbps, 2000 m, $2\times10^8$ m/s: $T_p=10\,\mu$s $\Rightarrow L_{\min}=$ \ans{200\text{ bits}}.\\
+Wi-Fi uses CSMA/CA (can't detect collisions while sending). RTS/CTS fixes the \emph{hidden terminal} problem.
+
+\subsection{Jain's fairness index (W9)}
+\(J=\dfrac{(\sum x_i)^2}{n\sum x_i^2}\in[1/n,1]\). Example: flows 4, 6, 10: $400/(3\times152)=$ \ans{0.877}.
+
+\subsection{One-liners worth a mark}
+\begin{itemize}[itemsep=0pt,leftmargin=*]
+\item PDUs: segment (transport) / datagram (network) / frame (link). Switch L2, router L3, hub L1.
+\item Ports: HTTP 80, HTTPS 443, DNS 53 (UDP), SMTP 25, SSH 22, DHCP 67/68. UDP header 8 B; TCP 20--60 B.
+\item DNS records: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), NS (name server).
+\item Private IPv4: 10/8, 172.16/12, 192.168/16. Longest-prefix match wins. DHCP = Discover, Offer, Request, ACK.
+\item GBN: resend the whole window, cumulative ACK. SR: resend only the lost one. Max window GBN $2^k-1$, SR $2^{k-1}$.
+\item rwnd = flow control (protects the receiver); cwnd = congestion control (protects the network); send $\le\min$.
+\item OSPF = link state (Dijkstra); RIP = distance vector; BGP = inter-AS path vector.
+\item ARP: IP $\to$ MAC (broadcast request). A switch learns the source MAC $\to$ port and floods unknown destinations.
+\end{itemize}
+
+%======================================================================
+
+%======================================================================
+\newpage
+\section{Answers to the practice problems}\label{sec:answers}
+\small
+\raggedcolumns
+\begin{multicols}{2}
+\textbf{Delays}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt]
+\item $2\times10^6/2\times10^8=0.01$ s $=$ \textbf{10 ms}
+\item $1.2\times10^6/3\times10^6=0.4$ s $=$ \textbf{400 ms}
+\item $9\times10^5/3\times10^9=3\times10^{-4}$ s $=$ \textbf{0.3 ms}
+\item $1.75\times10^6/2.5\times10^8=$ \textbf{7 ms}
+\item \textbf{84 ms}
+\item $130/2=$ \textbf{65 ms}
+\item $L/R=0.5$ ms; $(45-20)/0.5=$ \textbf{50}
+\item $L/R=0.4$ ms; $30/0.4=$ \textbf{75}
+\item $L/R=0.6$ ms; $36/0.6=$ \textbf{60}
+\item 2000 bits, $L/R=0.5$ ms; $20/0.5=$ \textbf{40}
+\item $20\times0.5=10$ ms queuing; $25+10=$ \textbf{35 ms}
+\item $9\times4+8\times2=$ \textbf{52 ms}
+\item $5\times1+4\times5=$ \textbf{25 ms}
+\item $4\times5+3\times2=$ \textbf{26 ms}
+\item $13\times2+12\times1=$ \textbf{38 ms}
+\end{enumerate}
+\textbf{UDP / TCP basics}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt,start=16]
+\item Running sums \texttt{1234, 0244, 8245, 0244, 0345}; flip $\Rightarrow$ \textbf{0xFCBA}
+\item Running sums \texttt{AAAA, FFFF, 0001, 0001, 1001}; flip $\Rightarrow$ \textbf{0xEFFE}
+\item Running sums \texttt{0F0F, FFFF, 1111, 3333}; flip $\Rightarrow$ \textbf{0xCCCC}
+\item Running sums \texttt{8000, 0001, 8001, 0002}; flip $\Rightarrow$ \textbf{0xFFFD}
+\item Not \texttt{FFFF} $\Rightarrow$ \textbf{error detected}
+\item $65535-49152+1=16384$; $-1=$ \textbf{16383}
+\item \textbf{64512}
+\item Each source IP gives 64512 $\Rightarrow$ \textbf{129,024}
+\item \textbf{40 B}
+\item 28 B header $\Rightarrow$ \textbf{8 B} of options
+\item $1000-20-24=$ \textbf{956 B}
+\item The 4-bit field maxes at 15 words $=$ \textbf{60 B}
+\end{enumerate}
+\textbf{Reliable transfer}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt,start=28]
+\item $T_t=200\,\mu$s; $200/600\times10=$ \textbf{3.33 Mbps}
+\item $T_t=160\,\mu$s; $160/1160\times50=$ \textbf{6.90 Mbps}
+\item $T_t=200\,\mu$s; $200/800\times20=$ \textbf{5.00 Mbps}
+\item $T_t=2$ ms; $2/(2+2)=$ \textbf{50\%}
+\item $T_p=5$ ms, $T_t=2$ ms; $2/12\times2=$ \textbf{0.33 Mbps}
+\item $T_t=4$ ms, $a=250$, $W=501$, $2W=1002\le1024$ $\Rightarrow$ \textbf{10}
+\item $T_t=0.8$ ms, $a=625$, $W=1251$, $2W=2502\le4096$ $\Rightarrow$ \textbf{12}
+\item $W+1=1252\le2048$ $\Rightarrow$ \textbf{11}
+\item $T_t=2.667$ ms, $a=375$, $W=751$, $2W=1502\le2048$ $\Rightarrow$ \textbf{11}
+\item $T_t=2$ ms, $a=125$, $W=251$, $2W=502\le512$ $\Rightarrow$ \textbf{9}
+\item SR $2^{2}=$ \textbf{4}; GBN $2^3-1=$ \textbf{7}
+\end{enumerate}
+\textbf{Congestion control}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt,start=39]
+\item $40\times10^6\times0.12/8=$ \textbf{600,000 B}
+\item \textbf{250,000 B}
+\item $12\times10^6\times0.25/8=$ \textbf{375,000 B}
+\item $360{,}000/0.3=$ \textbf{1.20 Mbps}
+\item $600{,}000/0.25=$ \textbf{2.40 Mbps}
+\item $256{,}000/0.16=$ \textbf{1.60 Mbps}
+\item $80+8=$ \textbf{88 KB}
+\item $90+6=$ \textbf{96 KB}
+\item $75+20=$ \textbf{95 KB}
+\item By $\frac14$ $\Rightarrow\times0.75=60$; $+10=$ \textbf{70 KB}
+\item \textbf{72 Mbps} (RTT is a distractor)
+\item $72\times10^6\times0.08/8=720{,}000$ B $=$ \textbf{720 KB}
+\item Max \textbf{50 Mbps}, min \textbf{30 Mbps}
+\item Max \textbf{30 Mbps}, min $25/1.2=$ \textbf{20.83 Mbps}
+\item $\min=$ \textbf{190 ms}
+\end{enumerate}
+\textbf{IP addressing}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt,start=54]
+\item $2^8=$ \textbf{256}
+\item $2^6=$ \textbf{64}
+\item $2^5-2=$ \textbf{30}
+\item Bits added $21-13=$ \textbf{8}; $2^8=$ \textbf{256} subnets
+\item $2^{10}=$ \textbf{1024}
+\item /26 block $=64$; 77 is in 64--127 $\Rightarrow$ \textbf{192.168.10.64}
+\item $\lceil13.67\rceil=$ \textbf{14}
+\item Exactly 10 $\Rightarrow$ \textbf{10}
+\item $\lceil22.22\rceil=$ \textbf{23}
+\item $\lceil3.45\rceil=$ \textbf{4}
+\end{enumerate}
+\textbf{Routing}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt,start=64]
+\item A0, C2, D5, B$=\min(7,6)=6$, E$=\min(8,11)=8$ $\Rightarrow$ \textbf{8} via A--C--D--B--E
+\item A0, B2, C$=\min(6,5)=5$, D$=\min(10,7)=7$, E$=\min(14,10)=10$ $\Rightarrow$ \textbf{10} via A--B--C--D--E
+\item Dijkstra finalises a node assuming no later path can be cheaper; a negative edge can make a later path cheaper.
+\end{enumerate}
+\textbf{Sockets}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*,itemsep=2pt,start=67]
+\item Port not in network byte order: 8080 is read as 36895. Use \texttt{htons(8080)}.
+\item The blank line \texttt{\textbackslash r\textbackslash n} after the headers (ideally Content-Length too).
+\item A \textbf{new} socket fd for that client; the listening socket stays open.
+\item The handshake completes (kernel backlog) but nothing is read or sent: the browser hangs, then times out.
+\end{enumerate}
+\end{multicols}
+\normalsize
+
+\vfill
+\begin{tcolorbox}[base,colback=soft,colframe=black!40,title=Next step]
+Done a section? Open the \textbf{CN End-Term Trainer}, find that topic's card under \emph{Drill numericals} and drill it until it shows mastered (3 right in a row). When every card is green, switch to \emph{Mock paper}.
+\end{tcolorbox}
+\end{document}
