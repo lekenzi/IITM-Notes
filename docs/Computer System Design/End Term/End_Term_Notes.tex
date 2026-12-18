@@ -1,0 +1,1461 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{mathpazo}\renewcommand{\ttdefault}{lmtt}\usepackage{needspace}\usepackage{microtype}
+\usepackage[margin=2cm]{geometry}\usepackage{xcolor,booktabs,longtable,multicol,enumitem,array}
+\usepackage[most]{tcolorbox}\usepackage{tikz}\usetikzlibrary{circuits.logic.US,arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}\usepackage{fancyhdr}
+\definecolor{acc}{HTML}{0A4FE0}\definecolor{bad}{HTML}{BF2530}\definecolor{okc}{HTML}{12753A}\definecolor{mute}{HTML}{575C66}\definecolor{amb}{HTML}{9A5B00}
+\newcommand{\n}[1]{\overline{#1}}
+\setlist{itemsep=2pt,topsep=4pt}\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}
+\tcbset{enhanced,breakable,boxrule=.6pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=7pt,after skip=7pt,fonttitle=\bfseries\small,coltitle=white}
+\newtcolorbox{idea}{colback=black!3,colframe=black!55,title=The idea in plain words}
+\newtcolorbox{formula}{colback=acc!5,colframe=acc,title=Formula}
+\newtcolorbox{solved}[1]{colback=okc!4,colframe=okc,title={#1}}
+\newtcolorbox{variant}[1]{colback=white,colframe=black!35,coltitle=black,colbacktitle=black!8,title={Variant: #1}}
+\newtcolorbox{worked}[1]{colback=white,colframe=acc!70!black,title={#1}}
+\newtcolorbox{trap}{colback=bad!4,colframe=bad,title=Trap}
+\newtcolorbox{practicebox}{colback=amb!4,colframe=amb,title=Practice (answers at the end)}
+\newenvironment{practice}{\begin{practicebox}\small\begin{itemize}[leftmargin=3.1em,labelwidth=2.6em,labelsep=.5em,align=left,itemsep=3pt]}{\end{itemize}\end{practicebox}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{mute}CSD end-term notes}\rhead{\small\color{mute}BSCS3031}\cfoot{\thepage}\renewcommand{\headrulewidth}{.3pt}\setlength{\headheight}{14pt}
+\hypersetup{pdftitle={CSD End-Term Notes},pdfauthor={}}
+\begin{document}
+\begin{center}{\LARGE\bfseries Computer System Design\\[3pt]End-term notes}\\[6pt]{\color{mute}IITM BS, BSCS3031 $\cdot$ built from nine distinct past papers, Dec 2023 to Sep 2026}\end{center}
+\begingroup\footnotesize\setlength{\parskip}{0pt}\setlength{\columnsep}{2em}\begin{multicols}{2}\makeatletter\@starttoc{toc}\makeatother\end{multicols}\endgroup
+
+\section*{Read this first}
+\begin{itemize}
+\item Your folder lists 16 papers. Only \textbf{9 are different}. ADB3 = ADB4, QDB1 = QDB2, QDB3 = QDB4 (Apr and Dec 2024), and all four 31 Aug 2025 files are one paper. No file contains two sets.
+\item Every paper: \textbf{50 marks = five 1-mark True/False + fifteen 3-mark questions}. (The older files add a 0-mark ``is this your subject?'' question.) There is no 2-mark or 5-mark question anywhere, and no long answer.
+\item Typed answers carry 36 to 42 of the 50 marks. One wrong bit loses all 3 marks, so accuracy matters more than theory.
+\item \textbf{The risk:} the last December sitting (18 Dec 2025) was the least predictable paper. Five of its fifteen 3-mark questions (15 marks) were new types, and two more were harder gate counts. The other papers are close to fill-in-the-numbers copies. Three of those surprises (Q17 latch, Q18 timing diagram, Q20 gate count) came straight from \textbf{Quiz 2}, so Quiz 2 material is fair game. To aim for full marks, learn Section \ref{sec:oneoff} as well as the regulars.
+\end{itemize}
+\section*{The blueprint}
+\noindent Columns are the nine distinct papers; entries are question numbers. ``W'' is the official syllabus week (study.iitm.ac.in, BSCS3031). Number systems, memory and the bus are not named there, so those placements are mine.
+\begin{center}\scriptsize\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{4.35cm}c|cc|cc|c|c|c|cc|c@{}}
+\toprule
+& & \multicolumn{2}{c|}{Dec 23} & \multicolumn{2}{c|}{Apr 24} & Dec 24 & Aug 25 & Dec 25 & \multicolumn{2}{c|}{Sep 26} & \\
+Question type & W & AN & FN & AN & FN & AN & AN & & S1 & S2 & papers\\\midrule
+\multicolumn{12}{@{}l}{\textbf{1 mark, True/False}}\\
+Flip-flops for $N$ states & 9 &2&2&4&4&4&4&--&3&3&8\\
+One's / two's complement & 11 &--&--&2&2&2&2&3&1&1&7\\
+Moore's law & 1 &--&--&6&6&6&6&5&5&5&7\\
+Decoder is one-hot & 4 &--&6&5&5&5&5&--&4&4&7\\
+Synchronous vs asynchronous & 8 &--&--&3&3&3&3&--&2&2&6\\
+D / J-K flip-flop behaviour & 7 &3, 4&3, 4&--&--&--&--&2&--&--&3\\
+SOP/POS, completeness & 3 &5, 6&5&--&--&--&--&--&--&--&2\\
+MUX definition; decoder vs MUX & 4 &--&--&--&--&--&--&1, 4&--&--&1\\\midrule
+\multicolumn{12}{@{}l}{\textbf{3 marks}}\\
+MOV machine code & 10 &14&14&20&20&17&20&16&19&19&\textbf{9}\\
+Bus control word & 12 &17&17&17&17&14&17&14&16&16&\textbf{9}\\
+Minimum instruction bits & 10 &18&18&18&18&15&18&15&17&17&\textbf{9}\\
+Control-word field size & 10 &15&15&19&19&16&19&11&18&18&\textbf{9}\\
+Two's-complement subtraction & 11 &19&19&21&21&18&21&12&20&20&\textbf{9}\\
+D flip-flop circuit: states & 9 &11&11&13&13&10&13&10*&12&12&\textbf{9}\\
+J-K circuit: next outputs & 7, 9 &13&13&15&15&12&15&19&14&14&\textbf{9}\\
+Comparator from NAND/NOR & 3, 4 &9&9&11&11&8&10&--&9&9&8\\
+Minimum number of MUXes & 4 &7&7&10&10&7&11&--&10&10&8\\
+Count minterms / maxterms & 3 &10&10&12&12&9&12&--&11&11&8\\
+D flip-flop: find Logic & 9 &20&20&9&9&21&7&--&6&6&8\\
+Mod-$N$ counter & 8 &12&12&--&--&11&14&--&13&13&6\\
+Memory size & 10 &16&16&16&16&13&--&--&--&--&5\\
+Johnson counter & 8 &--&--&14&14&--&16&--&15&15&5\\
+Minimum gates from $\Sigma$ & 3, 5 &--&--&--&--&--&8&8, 20&7&7&4\\
+Gate delay & 3 &8&8&--&--&--&--&9&--&--&3\\
+Operator @ & 2 &--&--&7&7&19&--&--&--&--&3\\
+Read a $4\times1$ MUX circuit & 4 &--&--&8&8&20&--&--&--&--&3\\
+Universal functions (MSQ) & 3 &21&21&--&--&--&--&--&--&--&2\\
+Priority encoder & 4 &--&--&--&--&--&--&--&8&8&2\\
+Output probability & 2 &--&--&--&--&--&9&--&--&--&1\\
+Base; GT1/GT2; truth table; D latch; timing diagram & 1, 2, 7 &--&--&--&--&--&--&6, 7, 13, 17, 18&--&--&1\\\midrule
+\textbf{Marks: options / typed} & & 11/39 & 11/39 & 14/36 & 14/36 & 14/36 & 8/42 & 14/36 & 8/42 & 8/42 & \\\bottomrule
+\end{tabular}\end{center}
+{\footnotesize *\,Dec 2025 Q10 asks for the state after 4 clocks instead of the number of states.}
+
+\paragraph{What repeats word for word.} The synchronous/asynchronous statement (4 of the last 5 papers), the decoder statement (6 papers, plus once with 0 and 1 swapped), the 10-bit Johnson question (Aug 25 and Sep 26 S2), A\,=\,B with NOR gates (Aug 25, Sep 26 S2), XNOR with 2:1 MUXes (Aug 25, Sep 26 S2), $\Sigma(0,2,8,10)$ with NOR (Aug 25, Sep 26 S2), the priority-encoder question (both Sep 26 papers, same numbers), and ``MOV R23, R30'' (three papers).
+\paragraph{What changes.} Only the numbers, the gate (XOR/XNOR/NAND), the order of d and r in the MOV pattern, whether the result goes to a third register, and SOP vs POS.
+\paragraph{What has never been asked.} \textbf{Week 6} (7-segment display) has never appeared. Inside examined weeks, these are also untouched: adders and PLA (W5), ALU operations and flags (W11), and everything in W12 except the bus control word. Part B covers them.
+
+\section*{Warning: the site's answer keys}
+I recomputed all 180 scored keys in code (\texttt{CSD\_solvers.py} is in your folder). 162 agree. These do not.
+\begin{center}\small\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{2.35cm}p{1.75cm}p{2.0cm}p{9.0cm}@{}}
+\toprule Question & Site key & Correct & Working\\\midrule\endhead
+\multicolumn{4}{@{}l}{\textbf{Plainly wrong (10)}}\\
+Dec 23 AN Q12 & 1100 & \textbf{1101} & Mod-14 down from 0, 29 pulses: $29\bmod14=1$ step down, and 0 wraps to 13 = 1101\\
+Dec 23 FN Q12 & 1110 & \textbf{1101} & Mod-15 down from 0, 32 pulses: $32\bmod15=2$ steps: $0\to14\to13$\\
+Dec 23 AN Q14 & 0x2F79 & \textbf{0x2F73} & $d=01111$, $r=11001$ in \texttt{0010 11rr dddd rrrd} $\to$ \texttt{0010 1111 0111 0011}\\
+Dec 23 FN Q14 & 0x2D48 & \textbf{0x2F7D} & Same question and format as Apr 24 FN Q20, which is keyed 0x2F7D\\
+Apr 24 AN Q20 & 0x2FBE & \textbf{0x2F7D} & The key swapped source and destination\\
+Dec 24 Q17 & 0x2E39 & \textbf{0x2C73} & $d=00111$, $r=01100$ in \texttt{0010 11rd drdr rrdd} $\to$ \texttt{0010 1100 0111 0011}\\
+Aug 25 Q20 & 0x2D4D & \textbf{0x2D2D} & $d=10101$, $r=00011$ $\to$ \texttt{0010 1101 0010 1101}\\
+Apr 24 FN Q4 & TRUE & \textbf{FALSE} & 64 states need 6 flip-flops; $2^5=32$. Aug 25 Q4 keys the same idea correctly\\
+Aug 25 Q9 & 5 & \textbf{0.5} & The circuit simplifies to $f=y$. The decimal point was lost\\
+Dec 25 Q7 & B (OR, NAND) & \textbf{E (None)} & At $z=1,w=0$ with $x=1$: OR gives $f=1$, but the target is 0. No listed pair works on all 16 rows\\\midrule
+\multicolumn{4}{@{}l}{\textbf{Disputed (4): the key has a story, but not the one printed}}\\
+Dec 23 FN Q8 & 2 & \textbf{3} & A 3$\times$8 decoder from \emph{2-input} ANDs is NOT + AND + AND. The key assumes a 3-input AND with 1 ns delay\\
+Dec 25 Q4 & TRUE & \textbf{FALSE} & The inverse of a MUX is a DEMUX; the inverse of a decoder is an encoder\\
+Dec 25 Q13 & C & \textbf{B (None)} & The bar is printed across the whole $\overline{xyz}$ (a NAND, seven 1s). The key answers for $\n x\,\n y\,\n z$\\
+Sep 26 S1 Q11 & 8 & \textbf{10} & ``Exactly two of four'' has $16-6=10$ maxterms. 8 is the number of sum terms after minimisation\\\midrule
+\multicolumn{4}{@{}l}{\textbf{Two options are right}}\\
+Dec 23 FN Q20 & C & C \textbf{and} D & $A\odot B\odot Q_n = A\oplus B\oplus Q_n$ for three variables\\\midrule
+\multicolumn{4}{@{}l}{\textbf{A convention, not an error (3)}}\\
+Apr 24 AN Q16, FN Q16, Dec 24 Q13 & 160, 144, 192 & literal: $2^{20}\cdot8$ etc. & ``8-bit addressability, address space size of 20 bits'' is keyed as $20\times8$, three times out of three. Write the key's version\\\bottomrule
+\end{longtable}\end{center}
+\begin{trap}\textbf{MOV is wrong in 5 of 9 keys.} If your answer disagrees with a MOV key, check the list above before doubting yourself. The two Sep 2026 papers print the subscripts ($d_4r_4\,d_3r_3\dots$), and those keys are right, so the MSB-first method is confirmed.\end{trap}
+\paragraph{Conventions the keys reveal.}
+\begin{itemize}
+\item \textbf{No question uses KB or MB}, so there is no 1000-vs-1024 evidence. Memory answers are in plain bytes or bits.
+\item \textbf{Inverters count as gates} and only plain inputs are available, unless the question says complements are available. All 8 comparator keys and all 6 keys for 2:1 MUXes fit this.
+\item ``Minimum number of minterms'' has meant the \textbf{canonical count} (one per row) in every paper except Sep 26 S1 Q11.
+\item ``Minimum flip-flops for an $n$-bit Johnson counter'' means $\lceil\log_2 2n\rceil$, not $n$.
+\item Hex answers are written 0x.. and are not case sensitive. Binary answers need every leading zero.
+\item Inputs that change exactly at a clock edge count as \emph{already changed} (Dec 25 Q18).
+\end{itemize}
+
+\part*{Part A: every question type in the exam}\addcontentsline{toc}{part}{Part A: every question type in the exam}
+\noindent Notation: $\n A$ is NOT $A$, $AB$ is AND, $A+B$ is OR, $\oplus$ is XOR (1 when different), $\odot$ is XNOR (1 when equal). The \emph{MSB} is the leftmost bit. ``S1'' and ``S2'' are the two Sep 2026 sessions.
+
+\needspace{13\baselineskip}
+\section{The five 1-mark True/False questions}
+\noindent{\small\color{mute}Weeks 1, 3, 4, 7, 8, 9, 11 $\cdot$ 5 marks in every paper}\par\smallskip
+
+\begin{idea}
+A \textbf{bit} is one wire that is 0 or 1. With $n$ bits you can write $2^n$ different patterns, because each extra bit doubles the count. Almost every 1-mark question is either that doubling, or one definition. They are the cheapest marks on the paper, so never lose one.
+\end{idea}
+
+\begin{formula}
+\begin{tabular}{@{}ll@{}}
+States & $n$ flip-flops store $2^n$ states. ``Sufficient'' means $2^n\ge N$\\
+Moore's law & the \emph{number} of transistors $\times2$ every 2 years: $N_0\cdot2^{\text{years}/2}$\\
+One's complement & flip every bit\\
+Two's complement & flip every bit, then add 1\\
+Decoder & exactly one output is 1, the rest are 0\\
+Synchronous counter & one common clock (asynchronous: each flip-flop clocks the next)\\
+J-K & 00 hold, 01 reset, 10 set, 11 toggle\\
+Positive-edge D & $Q$ copies $D$ only when the clock goes $0\to1$
+\end{tabular}
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}p{10.6cm}p{4.6cm}@{}}
+\textbf{Flip-flops for states} (paper: states, flip-flops) & \\
+Dec 23 AN: 16, 4 & T ($16\ge16$)\\
+Dec 23 FN: 17, 4 & F (needs 5)\\
+Apr 24 AN, Dec 24: 65, 5 & F (needs 7)\\
+Apr 24 FN: 64, 5 & F (needs 6), \textcolor{bad}{key wrong}\\
+Aug 25: 64, 4 & F\\
+Sep 26 S1: 63, 6 \quad S2: 65, 6 & T \quad F\\[3pt]
+\textbf{Moore, starting from 2 million} & \\
+Apr 24 AN, Dec 24: 64 M in 8 years & F ($2\cdot2^4=32$)\\
+Apr 24 FN, Sep 26 S1: 32 M in 8 years & T\\
+Aug 25: 32 M in 7 years & F ($2\cdot2^{3.5}=22.6$)\\
+Sep 26 S2: 32 M in 4 years & F (8 M)\\
+Dec 25: ``the \emph{size} of transistors doubles'' & F (the number does)\\[3pt]
+\textbf{Complements} & \\
+0001 $\to$ 1110 (Apr 24 AN), 1000 $\to$ 0111 (Apr 24 FN) & T, T\\
+1001 $\to$ 0111 (Dec 24), 1100 $\to$ 0111 (Aug 25) & F (0110), F (0011)\\
+1000 $\to$ 1001 (S1), 1000 $\to$ 1011 (S2) & F, F (0111)\\
+Dec 25: ``two's complement of 1010 can be represented as $-6$'' & T ($-8+2$)\\[3pt]
+\textbf{Counters.} Synchronous = common clock (Apr 24 FN, Dec 24, Aug 25, Sep 26) & T\\
+Apr 24 AN: the same statement with the words swapped & F\\[3pt]
+\textbf{Decoder.} Exactly one output is 1 (Dec 23 FN, Apr 24 FN, Dec 24, Aug 25, Sep 26) & T\\
+Apr 24 AN: exactly one output is 0 & F\\[3pt]
+\textbf{Flip-flops.} Dec 23 AN: D = 1, rising edge, $Q=0$; J = K = 0 toggles & F, F\\
+Dec 23 FN: D = 1, rising edge, $Q=1$; J = K = 1 toggles & T, T\\
+Dec 25: a J-K cannot store without a continuous clock & F (no edge = hold)\\[3pt]
+\textbf{Logic.} A POS (AN) / SOP (FN) expression is not the optimised circuit & T, T\\
+Dec 23 AN: \{AND, OR\} is logically complete & F (no NOT)\\
+Dec 25: a MUX selects one input and forwards it & T\\
+Dec 25: a decoder does the inverse of a multiplexer & F, \textcolor{bad}{key says T}
+\end{tabular}
+\end{solved}
+
+\begin{variant}{33 states}
+How many flip-flops? $2^5=32<33$, so \textbf{6}. One state above a power of two costs a whole extra flip-flop.
+\end{variant}
+
+\begin{variant}{Moore backwards}
+A chip has 48 million transistors. How many did it have 6 years ago? 3 halvings: $48/8=\mathbf{6}$ million.
+\end{variant}
+
+\begin{trap}
+Read the last word of each statement twice. These questions are made by swapping \emph{one} word or bit. For 64 states the limit is equality: 6 flip-flops are enough, 5 are not.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P1.}] True or false: 128 states can be stored in 7 flip-flops.
+
+\item[\textbf{P2.}] True or false: 2 million transistors become 128 million in 12 years.
+
+\item[\textbf{P3.}] Give the one's complement of 0110.
+
+\item[\textbf{P4.}] Give the two's complement of 0110.
+
+\item[\textbf{P5.}] Minimum flip-flops for 100 states?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Two's-complement subtraction}
+\noindent{\small\color{mute}Week 11 $\cdot$ 3 marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+A computer has no minus sign, only bits. So we agree that in 8 bits the leftmost bit is worth $-128$ instead of $+128$. Then 1111\,1111 means $-128+127=-1$. It works like a car odometer: going one below 0000\,0000 rolls over to 1111\,1111. The benefit is that subtraction becomes ordinary addition.
+\end{idea}
+
+\begin{formula}
+$A-B = A + (\text{flip all bits of }B) + 1$, then keep 8 bits and drop any extra carry.\par
+\textbf{Exam shortcut.} Compute $A-B$ in decimal. If positive, write it in 8-bit binary. If it is $-x$, either write $x$, flip, add 1, or write $256-x$ in binary.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}llrll@{}}\toprule Paper & $A-B$ & value & write $x$, flip & add 1 = answer\\\midrule
+Dec 23 AN & $12-25$ & $-13$ & 00001101 $\to$ 11110010 & \textbf{11110011}\\
+Dec 23 FN & $17-24$ & $-7$ & 00000111 $\to$ 11111000 & \textbf{11111001}\\
+Apr 24 AN & $16-24$ & $-8$ & 00001000 $\to$ 11110111 & \textbf{11111000}\\
+Apr 24 FN & $17-24$ & $-7$ & 00000111 $\to$ 11111000 & \textbf{11111001}\\
+Dec 24 & $42-29$ & $13$ & positive & \textbf{00001101}\\
+Aug 25 & $27-47$ & $-20$ & 00010100 $\to$ 11101011 & \textbf{11101100}\\
+Dec 25 & $80-150$ & $-70$ & 01000110 $\to$ 10111001 & \textbf{10111010}\\
+Sep 26 S1 & $23-47$ & $-24$ & 00011000 $\to$ 11100111 & \textbf{11101000}\\
+Sep 26 S2 & $22-47$ & $-25$ & 00011001 $\to$ 11100110 & \textbf{11100111}\\
+\bottomrule\end{tabular}
+\end{solved}
+
+\begin{variant}{Full addition, as the ALU does it}
+$42-29$: $29=00011101$, flipped 11100010, plus 1 = 11100011. Then $00101010+11100011=1\,00001101$. Drop the ninth bit: \textbf{00001101} = 13.
+\end{variant}
+
+\begin{variant}{Decode instead of encode}
+Which number is 8-bit 11101100? The MSB is 1, so it is negative. Flip: 00010011, add 1: 00010100 = 20. Answer $\mathbf{-20}$.
+\end{variant}
+
+\begin{variant}{When does it not fit?}
+$-100-60=-160$ is below $-128$, so 8 bits cannot hold it. That is \emph{overflow} (Part B).
+\end{variant}
+
+\begin{trap}
+Write all 8 bits. A negative answer must start with 1 and a positive one with 0; check that before moving on. 10010100 for $-20$ is sign-magnitude, which the question forbids.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P6.}] $A=19,\;B=50$. $A-B$ in 8 bits?
+
+\item[\textbf{P7.}] $A=75,\;B=31$?
+
+\item[\textbf{P8.}] $A=64,\;B=128$?
+
+\item[\textbf{P9.}] What decimal number is 8-bit 11010110?
+
+\item[\textbf{P10.}] $A=33,\;B=34$?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Counting minterms and maxterms}
+\noindent{\small\color{mute}Week 3 $\cdot$ 3 marks $\cdot$ 8 of 9 papers}\par\smallskip
+
+\begin{idea}
+A truth table lists every input combination: 3 inputs give 8 rows, 4 give 16. A \textbf{minterm} is a product that is 1 on exactly one row, so you need one for each row where the output is 1. A \textbf{maxterm} is a sum that is 0 on exactly one row, so you need one for each row where the output is 0. So the question is only: \emph{how many rows give 1, and how many give 0?}
+\end{idea}
+
+\begin{formula}
+SOP (sum of products) $\Rightarrow$ count the \textbf{1}s. \quad POS (product of sums) $\Rightarrow$ count the \textbf{0}s.\par
+$\#\text{minterms}+\#\text{maxterms}=2^n$.\quad Independent conditions multiply: ($A=B$) and ($C=D$) is $2\times2=4$ rows. ``Exactly $k$ of $n$'' is $\binom nk$ rows.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}llll@{}}\toprule Paper & $Y=1$ when & asked & answer\\\midrule
+Dec 23 AN & $B=0$ (3 inputs) & POS & $8-4=\mathbf4$\\
+Dec 23 FN & $B=0$ (3 inputs) & SOP & \textbf4\\
+Apr 24 AN & $A=B$ and $C=D$ & maxterms & $16-4=\mathbf{12}$\\
+Apr 24 FN & $A=B$ and $C=D$ & SOP & $2\cdot2=\mathbf4$\\
+Dec 24 & $P\ne Q$ and $R=S$ & SOP & $2\cdot2=\mathbf4$\\
+Aug 25 & exactly two inputs are 1 & SOP & $\binom42=\mathbf6$\\
+Sep 26 S2 & exactly two inputs are 0 & SOP & $\binom42=\mathbf6$\\
+Sep 26 S1 & exactly two inputs are 0 & POS & $16-6=\mathbf{10}$ \textcolor{bad}{(key: 8)}\\\bottomrule\end{tabular}
+\end{solved}
+
+\begin{variant}{``Or'' instead of ``and''}
+$Y=1$ if $A=B$ \emph{or} $C=D$. Count the zeros: both must fail, $2\cdot2=4$ rows. So 4 maxterms and $16-4=\mathbf{12}$ minterms.
+\end{variant}
+
+\begin{variant}{Parity}
+$Y=1$ if an odd number of the 4 inputs are 1: $\binom41+\binom43=4+4=\mathbf8$ minterms.
+\end{variant}
+
+\begin{variant}{The Sep 26 S1 problem in full}
+$F=0$ when at least three inputs are 1 or at least three are 0. Minimised, that is the 4 triples of ones plus the 4 triples of zeros: 8 sum terms. That is where the key's 8 comes from. A \emph{maxterm} contains all four variables, so the literal answer is 10. The SOP side has no such conflict: 6 either way.
+\end{variant}
+
+\begin{trap}
+In Dec 2023, $Y=\n B$ was keyed 4, not 1, even though $\n B$ is a single term. So count rows; do not minimise. The exception is an exact repeat of Sep 26 S1 Q11: there the recorded key is 8.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P11.}] 4 inputs; $Y=1$ if at least three inputs are 1. Minterms in the SOP?
+
+\item[\textbf{P12.}] Same $Y$. Maxterms in the POS?
+
+\item[\textbf{P13.}] 3 inputs; $Y=1$ if $A\ne C$. Minterms?
+
+\item[\textbf{P14.}] 4 inputs; $Y=1$ if $ABCD$, read as a number, is greater than 9. Maxterms?
+
+\item[\textbf{P15.}] 4 inputs; $Y=1$ if $A=B=C$. Minterms?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Minimum number of NAND, NOR and XNOR gates}
+\noindent{\small\color{mute}Weeks 3, 4, 5 $\cdot$ 3 to 6 marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+NAND alone can build any circuit, and so can NOR. These questions ask for the fewest gates. There are only two situations. \textbf{(a)} A 1-bit comparator: ``equal'' is XNOR and ``not equal'' is XOR, so memorise four numbers. \textbf{(b)} A list like $\Sigma(0,2,8,10)$: shrink it with a K-map first, and the survivor is nearly always one AND or one OR.
+\end{idea}
+
+\begin{center}\begin{tikzpicture}[circuit logic US, every circuit symbol/.style={thick}, scale=.95, transform shape, large circuit symbols]
+\node[nand gate,inputs={nn}] (a) at (2,0) {}; \node[nand gate,inputs={nn}] (b) at (4.2,1) {}; \node[nand gate,inputs={nn}] (c) at (4.2,-1) {}; \node[nand gate,inputs={nn}] (d) at (6.6,0) {};
+\draw (0,1.3) node[left]{$A$} -| (.9,1.3); \draw (.9,1.3) |- (b.input 1); \draw (.9,1.3) |- (a.input 1); \fill (.9,1.12) circle(0pt);
+\draw (0,-1.3) node[left]{$B$} -- (.9,-1.3) |- (a.input 2); \draw (.9,-1.3) |- (c.input 2);
+\draw (a.output) -- ++(.35,0) coordinate(m) |- (b.input 2); \draw (m) |- (c.input 1); \fill (m) circle(1.6pt);
+\draw (b.output) -- ++(.4,0) |- (d.input 1); \draw (c.output) -- ++(.4,0) |- (d.input 2); \draw (d.output) -- ++(.6,0) node[right]{$A\oplus B$};
+\end{tikzpicture}\\{\small XOR from 4 NANDs. Replace every NAND by NOR and the same wiring gives XNOR.}\end{center}
+\begin{formula}
+\begin{tabular}{@{}lcc@{\qquad}lcc@{}}
+ & NAND & NOR & & NAND & NOR\\
+XOR ($A\ne B$) & \textbf4 & \textbf5 & NOT & 1 & 1\\
+XNOR ($A=B$) & \textbf5 & \textbf4 & $AB$ & 2 & 3\\
+$A>B$, i.e. $A\n B$ & 3 & \textbf2 & $A+B$ & 3 & 2\\
+\end{tabular}\par\smallskip
+$\mathrm{NOR}(a,b)=\n a\,\n b$: an AND of two complemented literals is \emph{one} NOR.\quad $\mathrm{NAND}(a,b)=\n a+\n b$.\par
+Each literal that has the ``wrong'' polarity costs one inverter. Inverters count.
+\end{formula}
+
+\paragraph{K-map refresher (you need it for the $\Sigma$ version).} Draw the $4\times4$ grid with rows $AB$ and columns $CD$ both in the order 00, 01, 11, 10. Circle groups of 1, 2, 4 or 8 ones; edges wrap round. In each group, keep only the variables that do not change.
+\begin{center}\begin{tikzpicture}[x=.75cm,y=.62cm,font=\small]
+\foreach \r/\l in {0/00,1/01,2/11,3/10}{\node at (-.45,-\r-.5){\l};\node at (\r+.5,.4){\l};}
+\draw[step=1] (0,0) grid (4,-4);\node at (-.5,.95){$AB\backslash CD$};
+\foreach \x/\y in {0/0,3/0,0/3,3/3}{\node at (\x+.5,-\y-.5){\textbf1};}
+\draw[very thick,acc] (0,-.9) -- (.9,-.9) -- (.9,0) (3.1,0) -- (3.1,-.9) -- (4,-.9) (0,-3.1) -- (.9,-3.1) -- (.9,-4) (3.1,-4) -- (3.1,-3.1) -- (4,-3.1);
+\node[right,align=left] at (4.5,-1.4){$\Sigma(0,2,8,10)$: the four corners are one group.\\$B=0$ and $D=0$ in all four, $A$ and $C$ change.\\$F=\n B\,\n D=\mathrm{NOR}(B,D)$: \textbf{1 gate}.};
+\end{tikzpicture}\end{center}
+\begin{solved}{Every past-paper version, solved}
+\small\textbf{Comparators.}\\
+\begin{tabular}{@{}lll@{\qquad}lll@{}}
+Dec 23 AN & $A=B$, NOR & \textbf4 & Dec 24 & $A>B$, NOR & \textbf2 = NOR($\n A$, $B$) + 1 inverter\\
+Dec 23 FN & $A=B$, NAND & \textbf5 & Aug 25 & $A=B$, NOR & \textbf4\\
+Apr 24 AN & $A\ne B$, NOR & \textbf5 & Sep 26 S1 & $A\ne B$, NOR & \textbf5\\
+Apr 24 FN & $A\ne B$, NAND & \textbf4 & Sep 26 S2 & $A=B$, NOR & \textbf4
+\end{tabular}\par\medskip
+\textbf{From a list.}\\
+Aug 25 Q8, Sep 26 S2 Q7: $\Sigma(0,2,8,10)=\n B\,\n D$, NOR: \textbf1. (Aug 25 prints $F(X,Y,Z)$ but minterm 10 needs four variables.)\\
+Sep 26 S1 Q7: $\Sigma(1,3,9,11)$ over $X,Y,Z,W$ $=\n Y W=\mathrm{NOR}(Y,\n W)$: one inverter + one NOR = \textbf2.\\
+Dec 25 Q8: $f(x,y,z)=\Sigma(0,2,5,7)=\n x\n z+xz=x\odot z$: \textbf1 XNOR.\\
+Dec 25 Q20: $\Sigma(1,2,3,5,6,7,9,10,11)$ with NAND. K-map: $(\n A+\n B)(C+D)$. Build $X=\overline{AB}$ (1 gate), then $F=XC+XD=\mathrm{NAND}(\overline{XC},\overline{XD})$ (3 gates): \textbf4.
+\end{solved}
+
+\begin{variant}{$\Sigma(5,7,13,15)$ with NAND}
+$F=BD$: NAND then NOT = \textbf{2}. With NOR it would be $\mathrm{NOR}(\n B,\n D)$ = \textbf{3}.
+\end{variant}
+
+\begin{variant}{$A\ge B$ with NAND}
+$A\ge B$ is $A+\n B=\mathrm{NAND}(\n A,B)$: one inverter + one NAND = \textbf{2}.
+\end{variant}
+
+\begin{variant}{$AB+CD$ with NAND}
+NAND--NAND: one per product, one to combine = \textbf{3}. No inverters, because both levels invert.
+\end{variant}
+
+\begin{trap}
+XOR pairs with NAND (4) and XNOR pairs with NOR (4). The crossed pairs cost 5. Under pressure people give 4 for everything. All numbers here were checked by exhaustive search.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P16.}] Minimum 2-input NAND gates for a comparator that outputs 1 when $A<B$?
+
+\item[\textbf{P17.}] Minimum 2-input NOR gates for $F(A,B,C,D)=\Sigma(0,4,8,12)$?
+
+\item[\textbf{P18.}] Minimum 2-input NAND gates for $F(A,B,C)=\Sigma(0,1,2,3,4,5)$?
+
+\item[\textbf{P19.}] Minimum 2-input NOR gates for $F(A,B,C,D)=\Sigma(4,5,6,7)$?
+
+\item[\textbf{P20.}] Minimum 2-input NAND gates for $F(A,B,C,D)=\Sigma(3,7,11,12,13,14,15)$?
+
+\item[\textbf{P21.}] Minimum 2-input XNOR gates for $F(A,B,C)=\Sigma(0,3,4,7)$?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Minimum number of multiplexers}
+\noindent{\small\color{mute}Week 4 $\cdot$ 3 marks $\cdot$ 8 of 9 papers}\par\smallskip
+
+\begin{idea}
+A multiplexer (MUX) is a railway switch. The \emph{select} lines decide which input track is connected to the output. A 2:1 MUX is ``if $S$ then $I_1$ else $I_0$''. Put a variable on $S$ and it splits your function into two smaller ones, one for each value.
+\end{idea}
+
+\begin{center}\begin{tikzpicture}[font=\small,thick]
+\draw (0,0) -- (0,2) -- (1,1.6) -- (1,.4) -- cycle; \draw (-.8,1.5) node[left]{$I_0$} -- (0,1.5); \draw (-.8,.5) node[left]{$I_1$} -- (0,.5); \draw (1,1) -- (1.7,1) node[right]{$Y=\n S I_0+S I_1$}; \draw (.5,.2) -- (.5,-.4) node[below]{$S$};
+\begin{scope}[xshift=7.2cm]\draw (0,0) -- (0,2) -- (1,1.6) -- (1,.4) -- cycle; \draw (2.6,0) -- (2.6,2) -- (3.6,1.6) -- (3.6,.4) -- cycle;
+\draw (-.6,1.5) node[left]{1} -- (0,1.5); \draw (-.6,.5) node[left]{0} -- (0,.5); \draw (.5,.2) -- (.5,-.4) node[below]{$B$}; \draw (1,1) -- (1.8,1) |- (2.6,1.5);\node at (1.4,1.3){$\n B$}; \draw (2.1,.5) node[left]{$B$} -- (2.6,.5); \draw (3.1,.2) -- (3.1,-.4) node[below]{$A$}; \draw (3.6,1) -- (4.2,1) node[right]{$A\odot B$};\end{scope}
+\end{tikzpicture}\\{\small Left: a 2:1 MUX. Right: XNOR with two of them; the first only makes $\n B$.}\end{center}
+\begin{formula}
+\textbf{2:1 MUX, complements not given.} NOT, $xy$, $x+y$, $\n x y$, $\n x+y$: 1 each. XOR, XNOR: 2. Three-literal AND or OR: 2.\par
+\textbf{4:1 MUX, complements given.} Any function of 3 variables: exactly \textbf{1}.\par
+\textbf{Building big from small.} $N{:}1$ from 2:1 needs $N-1$. 16:1 from 4:1 needs $4+1=5$.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\textbf{4:1, complements available.} Dec 23 AN $\Sigma(0,2,4,7)$ and Dec 23 FN $\Sigma(1,3,5,6)$: \textbf1. Put $X,Y$ on the selects. For AN the data inputs are $I_0=\n Z$ (rows 0, 1), $I_1=\n Z$, $I_2=\n Z$, $I_3=Z$.\par\smallskip
+\textbf{2:1.}\\
+\begin{tabular}{@{}lll@{}}
+Apr 24 AN & $\prod(0,\dots,6)$ & zeros everywhere except row 7, so $F=XYZ$: \textbf2\\
+Apr 24 FN & $\Sigma(1,\dots,7)$ & $F=X+Y+Z$: \textbf2\\
+Dec 24 & $\Sigma(0,2,5,7)$ & $F=X\odot Z$: \textbf2\\
+Aug 25, Sep 26 S2 & $A\odot B$ & \textbf2\\
+Sep 26 S1 & $A\oplus B$ & \textbf2
+\end{tabular}
+\end{solved}
+
+\begin{variant}{$\n B\,\n D$ with 2:1 MUXes}
+Select on $B$: $I_1=0$ is free, but $I_0=\n D$ needs its own MUX. \textbf{2}.
+\end{variant}
+
+\begin{variant}{64:1 from 4:1}
+$16+4+1=\mathbf{21}$. Divide by 4 at each level and add.
+\end{variant}
+
+\begin{trap}
+$\prod$ lists the \emph{zeros} and $\Sigma$ lists the \emph{ones}. Read the symbol before the numbers. If the question says complements are available, a lone inverter is free; if it does not, it costs a MUX.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P22.}] Minimum 2:1 MUXes for $F=A\n B$?
+
+\item[\textbf{P23.}] Minimum 2:1 MUXes for $F(X,Y,Z)=\prod(0)$?
+
+\item[\textbf{P24.}] How many 2:1 MUXes build one 16:1 MUX?
+
+\item[\textbf{P25.}] Minimum 2:1 MUXes for $F(X,Y,Z)=\Sigma(2,3,4,5)$?
+
+\item[\textbf{P26.}] How many 4:1 MUXes for $F(X,Y,Z)=\Sigma(1,2,4,7)$, complements available?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Reading a MUX circuit, and the operator @}
+\noindent{\small\color{mute}Weeks 2, 4 $\cdot$ 3 marks each $\cdot$ Apr 24 (both), Dec 24}\par\smallskip
+
+\begin{idea}
+Both questions hide an ordinary gate behind strange clothes. You uncover it by filling in the 4-row truth table and recognising the pattern: 0111 is OR, 0001 is AND, 0110 is XOR, 1001 is XNOR.
+\end{idea}
+
+\begin{formula}
+\textbf{MUX circuit.} $S_1S_0=YZ$ picks the input: $00\to I_0,\;01\to I_1,\;10\to I_2,\;11\to I_3$. If $I_0=I_1$ and $I_2=I_3$, then $Z$ does not matter.\par
+\textbf{Operator @.} $X@0$ is the column for $Y=0$; $X@1$ is the column for $Y=1$. Those two facts fix everything.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}p{2.9cm}p{12.1cm}@{}}
+Apr 24 AN Q8 & $I_0=I_1=X$, $I_2=I_3=\n X$. $Y=0$ passes $X$, $Y=1$ passes $\n X$: $F=\mathbf{X\oplus Y}$ (C)\\
+Apr 24 FN Q8, Dec 24 Q20 & $I_0=I_1=\n X$, $I_2=I_3=X$: $F=\mathbf{X\odot Y}$ (B)\\
+Apr 24 AN Q7, Dec 24 Q19 & $X@X=X$, $X@\n X=1$, $X@1=1$, $X@0=X$: \textbf{OR} (A)\\
+Apr 24 FN Q7 & $X@X=1$, $X@\n X=0$, $X@1=X$, $X@0=\n X$: \textbf{XNOR} (C)
+\end{tabular}
+\end{solved}
+
+\begin{variant}{A different wiring}
+$I_0=I_1=0$, $I_2=I_3=X$: $F$ is 0 when $Y=0$ and $X$ when $Y=1$, so $F=\mathbf{XY}$.
+\end{variant}
+
+\begin{variant}{A different operator}
+$X@1=\n X$, $X@0=X$: when $Y=0$ it passes, when $Y=1$ it flips. That is $\mathbf{X\oplus Y}$.
+\end{variant}
+
+\begin{trap}
+In the Apr 24 AN figure the pins are drawn in the order $I_0,I_1,I_3,I_2$. Read the labels, not the positions.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P27.}] $I_0=I_2=X$ and $I_1=I_3=\n X$ with $S_1S_0=YZ$. $F$?
+
+\item[\textbf{P28.}] $X@X=0$, $X@\n X=1$, $X@1=\n X$, $X@0=X$. $X@Y$?
+
+\item[\textbf{P29.}] $X@X=X$, $X@\n X=0$, $X@1=X$, $X@0=0$. $X@Y$?
+
+\item[\textbf{P30.}] $I_0=I_1=X$, $I_2=I_3=1$. $F$?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Which functions are universal?}
+\noindent{\small\color{mute}Week 3 $\cdot$ 3 marks (MSQ) $\cdot$ Dec 23 (both)}\par\smallskip
+
+\begin{idea}
+A gate is \textbf{universal} if copies of it can build anything. The test: can it make NOT, and can it make an AND or an OR? Here the constants 0 and 1 are free, so you may tie one input to 0 or 1.
+\end{idea}
+
+\begin{formula}
+\begin{tabular}{@{}ll@{}}
+AND, OR & never invert: not universal\\
+XOR, XNOR & can invert, but never make AND: not universal\\
+$\n A+B$, $A\n B$ and similar & \textbf{universal} with constants\\
+NAND, NOR & universal, even without constants
+\end{tabular}
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Dec 23 AN Q21: options $A+B$,\ $\n A+B$,\ $A\n B$,\ $A\oplus B$. Answer \textbf{B, C}. For $\n A+B$: set $B=0$ to get $\n A$, then feeding $\n A$ into the first input gives $A+B$. For $A\n B$: set $A=1$ to get $\n B$, then $A\cdot\overline{(\n B)}=AB$.\par
+Dec 23 FN Q21: options $A+B$,\ $A+\n B$,\ $\n A B$,\ $A\oplus B$. Answer \textbf{B, C}, same reasoning.
+\end{solved}
+
+\begin{variant}{A three-input case}
+$Y=A\n B+\n A C$ is a 2:1 MUX in disguise (select $A$). MUXes with constants make NOT, AND and OR, so it is \textbf{universal}.
+\end{variant}
+
+\begin{variant}{NAND and NOR among the options}
+Both are always correct. Tick them without thinking.
+\end{variant}
+
+\begin{trap}
+XOR looks powerful because it can invert ($A\oplus1=\n A$), but it can never make AND. It is the planted wrong option in both papers.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P31.}] Is $Y=A+\n B$ universal with 0 and 1 available?
+
+\item[\textbf{P32.}] Is $Y=A\odot B$ universal with 0 and 1 available?
+
+\item[\textbf{P33.}] Which constant turns $Y=A\n B$ into an inverter, and on which input?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Worst-case gate delay}
+\noindent{\small\color{mute}Week 3 $\cdot$ 3 marks $\cdot$ Dec 23 (both), Dec 25}\par\smallskip
+
+\begin{idea}
+A gate needs a moment before its output is right. Signals pass through gates one after another, so the total delay is the number of gates on the \textbf{longest} path. Gates side by side do not add up; gates in a row do.
+\end{idea}
+
+\begin{formula}
+To combine $k$ signals with 2-input gates you need $\lceil\log_2k\rceil$ levels.\par
+$2^n{:}1$ MUX: $1\,(\text{NOT})+\lceil\log_2(n+1)\rceil\,(\text{AND})+n\,(\text{OR})$.\qquad $n\times2^n$ decoder: $1+\lceil\log_2n\rceil$.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Dec 23 AN Q8 and Dec 25 Q9, $2\times1$ MUX: $Y=\n S I_0+S I_1$. Longest path: NOT $\to$ AND $\to$ OR = \textbf{3 ns}.\par
+Dec 23 FN Q8, $3\times8$ decoder: each output is like $\n A\,\n B\,\n C$. NOT, then two levels of 2-input AND = \textbf{3 ns}. \textcolor{bad}{Key: 2}, which assumes a 3-input AND.
+\end{solved}
+
+\begin{variant}{$2\times4$ decoder}
+NOT + one AND = \textbf{2}.
+\end{variant}
+
+\begin{variant}{$4\times1$ MUX}
+NOT, then 3 signals ANDed (2 levels), then 4 terms ORed (2 levels): \textbf{5}.
+\end{variant}
+
+\begin{trap}
+Look at what the question allows. ``2-input AND/OR gates'' means a 3-input AND costs two levels. If it just says ``AND gates'', a $3\times8$ decoder is 2.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P34.}] Gates 1 ns, 2-input. Maximum delay of a $4\times16$ decoder?
+
+\item[\textbf{P35.}] Gates 1 ns, 2-input. Maximum delay of an $8\times1$ MUX?
+
+\item[\textbf{P36.}] Gates 2 ns, 2-input. Maximum delay of a $2\times1$ MUX?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Priority encoder}
+\noindent{\small\color{mute}Week 4 $\cdot$ 3 marks $\cdot$ Sep 26 (both sessions, same numbers)}\par\smallskip
+
+\begin{idea}
+A decoder turns a number into ``which line is on''. An \textbf{encoder} does the reverse: it looks at the lines and outputs the number of the active one. If several are on, a \emph{priority} encoder reports the most important and ignores the rest.
+\end{idea}
+
+\begin{formula}
+$L_3$ highest: output the index of the leftmost 1. \quad $Y_1=L_3+L_2$,\quad $Y_0=L_3+\n{L_2}L_1$.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Sep 26 S1 Q8 and S2 Q8: $(L_3,L_2,L_1,L_0)=(0,1,1,1)$. The highest active line is $L_2$, and 2 = 10. Check: $Y_1=0+1=1$; $Y_0=0+\n1\cdot1=0$. Answer \textbf{10}.
+\end{solved}
+
+\begin{variant}{Input 1010}
+The highest is $L_3\to$ \textbf{11}. $L_1$ is ignored.
+\end{variant}
+
+\begin{variant}{Eight inputs}
+$L_7\dots L_0=00010110$: the leftmost 1 is $L_4\to$ \textbf{100}.
+\end{variant}
+
+\begin{trap}
+If $L_0$ had the highest priority, 0111 would give 00. Read which end wins.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P37.}] Input $(L_3..L_0)=0011$, $L_3$ highest. Output?
+
+\item[\textbf{P38.}] Input 1111?
+
+\item[\textbf{P39.}] 8-to-3, $L_7$ highest, input 00100111. Output?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{D flip-flop: find the Logic block}
+\noindent{\small\color{mute}Week 9 $\cdot$ 3 marks (MCQ) $\cdot$ 8 of 9 papers}\par\smallskip
+
+\begin{idea}
+A \textbf{flip-flop} remembers one bit. At each clock tick a D flip-flop simply copies whatever is on its input $D$, and that becomes the new $Q$. So if someone tells you what the next $Q$ must be, they have already told you what $D$ must be. The ``Logic'' box is just the truth table, written as an equation.
+\end{idea}
+
+\begin{formula}
+$Q_{n+1}=D$, so \textbf{Logic = the $Q_{n+1}$ column}.\par
+Write one term per row: row $AB=10$ with entry $\n{Q_n}$ gives $A\n B\,\n{Q_n}$. Entry 1 gives $A\n B$. Entry 0 gives nothing. Add them, then simplify if needed.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}lccccll@{}}\toprule Paper & 00 & 01 & 10 & 11 & Logic & option\\\midrule
+Dec 23 AN & 1 & $Q$ & $\n Q$ & 0 & $\n A Q+\n B\,\n Q$ & \textbf D\\
+Dec 23 FN & $Q$ & $\n Q$ & $\n Q$ & $Q$ & $A\oplus B\oplus Q$ & \textbf C (D is the same function)\\
+Apr 24 AN & 1 & 0 & 0 & $\n Q$ & $\n A\,\n B+AB\,\n Q$ & \textbf D\\
+Apr 24 FN & 1 & 0 & $\n Q$ & 0 & $\n B(\n A+\n Q)$ & \textbf E, none\\
+Dec 24 & 1 & 1 & $\n Q$ & 0 & $\n A+\n B\,\n Q$ & \textbf E, none\\
+Aug 25, Sep 26 S2 & 0 & 1 & $\n Q$ & $Q$ & $\n A B+A(B\odot Q)$ & \textbf E, none\\
+Sep 26 S1 & 0 & 0 & $\n Q$ & $Q$ & $A(B\odot Q)$ & \textbf E, none\\\bottomrule\end{tabular}\par\smallskip
+From Apr 24 FN on, the options are always $A\oplus B\odot Q$,\ $A+B+Q$,\ $A\oplus B\oplus Q$,\ $A\odot B\odot Q$,\ None. Each XOR/XNOR chain needs $Q$ or $\n Q$ in \emph{all four} rows, so a single 0 or 1 in the table rules out three options at once. $A+B+Q$ needs the column $Q,1,1,1$.
+\end{solved}
+
+\begin{variant}{Column $Q,1,1,1$}
+This is $A+B+Q$, option B of the standard list. The first row passes $Q$, every other row has a 1 in it.
+\end{variant}
+
+\begin{variant}{Column $\n Q,Q,Q,\n Q$}
+$(A\oplus B)\odot Q$: equal inputs invert, different inputs hold. That is option A of the standard list.
+\end{variant}
+
+\begin{trap}
+Do not multiply out algebra. Test each option on the four rows; most die on the first. ``None of these'' was correct in the last five papers that asked this.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P40.}] Column (00, 01, 10, 11) $=0,Q,Q,1$. Logic?
+
+\item[\textbf{P41.}] Column $=Q,0,1,\n Q$ (00, 01, 10, 11). Logic?
+
+\item[\textbf{P42.}] Column $=Q,Q,\n Q,\n Q$. Logic?
+
+\item[\textbf{P43.}] Column $=\n Q,0,0,Q$. Is it in the standard list?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{D flip-flop circuits: how many states, or which state}
+\noindent{\small\color{mute}Week 9 $\cdot$ 3 marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+Two or three flip-flops are wired in a loop, with one gate in the way. At each tick they \emph{all} copy their inputs at the same instant. Think of people in a circle who each pass on a card when the whistle blows: everyone hands over the card they held \emph{before} the whistle. Write the states down until one repeats.
+\end{idea}
+
+\begin{center}\begin{tikzpicture}[font=\small,thick,circuit logic US]\tikzset{ff/.pic={\draw[thick,fill=white] (0,0) rectangle (1.1,1.3); \draw (0,.2) -- (.16,.35) -- (0,.5); \node[font=\small] at (.62,.5){#1};}}
+\pic at (0,0){ff=0};\pic at (3,0){ff=0};\pic at (6.6,0){ff=0};
+\foreach \x/\i in {0/1,3/2,6.6/3}{\node[font=\scriptsize,right=-1pt] at (\x,1){$D_\i$};}
+\node[xor gate,draw,fill=white,inputs={nn}] (x) at (5.15,.93) {};
+\draw (1.1,1) node[above right=-1pt]{$Q_1$} -- (3,1);\draw (4.1,1.02) node[above right=-1pt]{$Q_2$} -- (x.input 1);\draw (x.output) -- (6.6,.93);
+\draw (x.input 2) -- ++(-.12,0) -| (4.6,.4);\node[draw,inner sep=2pt] at (4.6,.18){1};
+\draw (7.7,1) node[above right=-1pt]{$Q_3$} -- (8.4,1) -- (8.4,2) -- (-.7,2) -- (-.7,1) -- (0,1);
+\draw (-1,-.5) node[left]{CLK} -- (6.35,-.5) -- (6.35,.35) -- (6.6,.35);\draw (-.25,-.5) -- (-.25,.35) -- (0,.35);\draw (2.75,-.5) -- (2.75,.35) -- (3,.35);
+\end{tikzpicture}\\{\small Dec 23 FN and Dec 24: $D_1=Q_3$, $D_2=Q_1$, $D_3=Q_2\oplus1=\n{Q_2}$.}\end{center}
+\begin{formula}
+\textbf{1.} Turn the picture into equations: $D_1=\dots$, $D_2=\dots$, $D_3=\dots$ \quad \textbf{2.} Simplify: $x\oplus0=x$, $x\oplus1=\n x$, $x\odot0=\n x$, $x\odot1=x$.\par
+\textbf{3.} Start state $\to$ next state, always using the \emph{old} values, until a state repeats. \quad \textbf{4.} Count distinct states, \emph{including the start}.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\footnotesize\begin{tabular}{@{}p{2.25cm}p{4.3cm}p{7.6cm}r@{}}\toprule Paper & Equations & States & \#\\\midrule
+Dec 23 AN & $D_1=Q_3,D_2=Q_1,D_3=\n{Q_2}\oplus0$ & $001 \to 101 \to 111 \to 110 \to 010 \to 000 \to 001$ & \textbf{6}\\
+Dec 23 FN, Dec 24 & $D_1=Q_3,D_2=Q_1,D_3=Q_2\oplus1$ & $000 \to 001 \to 101 \to 111 \to 110 \to 010 \to 000$ & \textbf{6}\\
+Apr 24 AN & $D_1=\n{Q_2},D_2=Q_1\odot\n{Q_2}$ & $00 \to 10 \to 11 \to 00$ & \textbf{3}\\
+Apr 24 FN & $D_1=\n{Q_1},D_2=Q_1\oplus\n{Q_2}$ & $00 \to 11 \to 01 \to 10 \to 00$ & \textbf{4}\\
+Aug 25 & $D_1=Q_3,D_2=Q_1\odot0,D_3=\n{Q_2}$ & $000 \to 011 \to 110 \to 000$ & \textbf{3}\\
+Sep 26 S1 & $D_1=Q_2,D_2=Q_1\odot1=Q_1$ & $00 \to 00$ & \textbf{1}\\
+Sep 26 S2 & $D_1=Q_2,D_2=Q_1\odot0=\n{Q_1}$ & $00 \to 01 \to 11 \to 10 \to 00$ & \textbf{4}\\
+\bottomrule\end{tabular}\par\smallskip
+\textbf{Dec 25 Q10} (state after 4 pulses): $D_1=Q_3$, $D_2=\overline{Q_1Q_3}$, $D_3=Q_2$, start 101. $101 \to 100 \to 010 \to 011 \to 111$. Answer \textbf{111}.\par In both Apr 24 papers the text names the wrong gate (``XOR'' under an XNOR drawing, and the reverse). The drawing matches the key.
+\end{solved}
+
+\begin{variant}{Same circuit, different start}
+Dec 23 FN's circuit started at 010: $010 \to 000 \to 001 \to 101 \to 111 \to 110 \to 010$. The count is 6, but with other start states of a circuit it can change, so always use the given one.
+\end{variant}
+
+\begin{variant}{A large clock count}
+Dec 25 Q10 after 100 pulses? The states 101, 100, 010, 011, 111 repeat with length 5. $100\bmod5=0$, so the circuit is back at \textbf{101}. Never write 100 rows.
+\end{variant}
+
+\begin{trap}
+(1) Updating $Q_1$ first and then using the new $Q_1$ for $D_2$. (2) Missing that a wire leaves the \emph{lower} pin ($\n Q$). In these drawings light green = 1 and dark green = 0, so check your equations against the colours of the initial state.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P44.}] $D_1=\n{Q_3},\;D_2=Q_1,\;D_3=Q_2$, start 000. Number of states?
+
+\item[\textbf{P45.}] $D_1=Q_2\oplus Q_3,\;D_2=Q_1,\;D_3=Q_2$, start 100. Number of states?
+
+\item[\textbf{P46.}] Same circuit, start 100. $(Q_1Q_2Q_3)$ after 4 pulses?
+
+\item[\textbf{P47.}] $D_1=Q_2,\;D_2=Q_1\oplus1$, start 00. State after 10 pulses?
+
+\item[\textbf{P48.}] $D_1=Q_3,\;D_2=\overline{Q_1Q_3},\;D_3=Q_2$, start 000. Number of states?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Mod-$N$ counters}
+\noindent{\small\color{mute}Week 8 $\cdot$ 3 marks $\cdot$ 6 of 9 papers}\par\smallskip
+
+\begin{idea}
+A mod-12 counter is a clock face with 12 positions, 0 to 11. One pulse moves the hand one step. After 12 pulses you are back where you started, so only the remainder matters.
+\end{idea}
+
+\begin{formula}
+Up: $(\text{start}+\text{pulses})\bmod N$.\qquad Down: $(\text{start}-\text{pulses})\bmod N$; if negative, add $N$.\par
+States run from 0 to $N-1$, so a down counter at 0 goes to $N-1$, \emph{not} to 15. Convert to 4 bits at the end.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}llrrll@{}}\toprule Paper & counter & start & pulses & working & answer\\\midrule
+Dec 23 AN & mod-14 down & 0 & 29 & $(0-29)\bmod 14=13$ & \textbf{1101} \textcolor{bad}{(key 1100)}\\
+Dec 23 FN & mod-15 down & 0 & 32 & $(0-32)\bmod 15=13$ & \textbf{1101} \textcolor{bad}{(key 1110)}\\
+Dec 24 & mod-10 up & 5 & 23 & $28\bmod 10=8$ & \textbf{1000} \\
+Aug 25 & mod-12 up & 7 & 25 & $32\bmod 12=8$ & \textbf{1000} \\
+Sep 26 S1 & mod-14 up & 3 & 26 & $29\bmod 14=1$ & \textbf{0001} \\
+Sep 26 S2 & mod-14 up & 3 & 25 & $28\bmod 14=0$ & \textbf{0000} \\
+\bottomrule\end{tabular}
+\end{solved}
+
+\begin{variant}{Down, not from zero}
+Mod-10 down from 0011 (3), 8 pulses: $3-8=-5$, $+10=5$: \textbf{0101}.
+\end{variant}
+
+\begin{variant}{Find the pulses}
+A mod-12 up counter goes from 0111 to 0010. Fewest pulses: $2-7=-5$, $+12=\mathbf{7}$.
+\end{variant}
+
+\begin{trap}
+The start state is printed in binary and the pulses in decimal. Convert first: 0101 is 5, not 101.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P49.}] Mod-11 up, start 0100, 30 pulses. State?
+
+\item[\textbf{P50.}] Mod-14 down, start 0000, 1 pulse. State?
+
+\item[\textbf{P51.}] Mod-13 down, start 0101, 20 pulses. State?
+
+\item[\textbf{P52.}] Mod-16 up, start 1111, 33 pulses. State?
+
+\item[\textbf{P53.}] Mod-12 up counter: how many flip-flops at minimum?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Johnson and ring counters}
+\noindent{\small\color{mute}Week 8 $\cdot$ 3 marks $\cdot$ 5 of 9 papers}\par\smallskip
+
+\begin{idea}
+Connect flip-flops in a ring and bits travel round. In a \textbf{ring counter} the last output feeds the first: a single 1 walks round, giving $n$ states. In a \textbf{Johnson counter} the last output is \emph{inverted} first, so the ring fills with 1s, then empties: twice as many states.
+\end{idea}
+
+\begin{formula}
+Ring: $n$ states.\quad Johnson: $\mathbf{2n}$ states.\quad Binary: $2^n$ states.\par
+3-bit Johnson: $000\to100\to110\to111\to011\to001\to000$ (6 states).\par
+``\textbf{Minimum} flip-flops for an $n$-bit Johnson counter, all basic gates available'' $=\lceil\log_2 2n\rceil$.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Aug 25 and Sep 26 S2: 10-bit, unique states: $2\cdot10=\mathbf{20}$. \quad Sep 26 S1: 11-bit: \textbf{22}.\par
+Apr 24 AN: minimum flip-flops, 5-bit: 10 states, $2^3<10\le2^4$: \textbf4. \quad Apr 24 FN: 4-bit: 8 states: \textbf3.
+\end{solved}
+
+\begin{variant}{Unused states}
+A 4-bit Johnson counter uses 8 of 16 patterns, so \textbf{8} are unused.
+\end{variant}
+
+\begin{variant}{Find $n$}
+A Johnson counter must divide the clock by 14. $2n=14$, so $n=\mathbf7$.
+\end{variant}
+
+\begin{trap}
+The plain answer to ``how many flip-flops does a 5-bit Johnson counter have'' is 5. The exam says \emph{minimum} and \emph{assuming all basic gates are available}; both keys then want the encoded count.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P54.}] Unique states of a 7-bit Johnson counter?
+
+\item[\textbf{P55.}] Minimum flip-flops for a 9-bit Johnson counter, all basic gates available?
+
+\item[\textbf{P56.}] States of an 8-bit ring counter?
+
+\item[\textbf{P57.}] Unused states of a 5-bit Johnson counter?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{J-K flip-flop circuits}
+\noindent{\small\color{mute}Weeks 7, 9 $\cdot$ 3 marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+A J-K flip-flop has two control inputs. Remember $J$ = \textbf{jump} to 1 and $K$ = \textbf{kill} to 0. Neither: stay. Both: flip. The exam feeds $J$ and $K$ from the flip-flop's own outputs through a gate, which looks frightening but is nearly always a constant in disguise.
+\end{idea}
+
+\begin{formula}
+\begin{tabular}{@{}cc|l@{}}$J$ & $K$ & next $Q$\\\hline 0&0&hold\\0&1&0\\1&0&1\\1&1&$\n Q$\end{tabular}\qquad
+\begin{minipage}{.72\linewidth}$Q^+=J\n Q+\n KQ$.\par
+\textbf{Trick 1.} $Q$ and $\n Q$ are always different, so XOR, OR, NAND of them $=1$ and XNOR, AND, NOR $=0$.\par
+\textbf{Trick 2.} If $J=X$ and $K=\n X$, the flip-flop is just a D flip-flop with $D=X$.\end{minipage}
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\textbf{One flip-flop, cleared to 0.}\\
+\begin{tabular}{@{}llll@{}}
+Dec 23 AN & $J=Q\odot\n Q=0$, $K=\n J=1$ & reset every clock & \textbf{0000}\\
+Aug 25 & same circuit, 5 pulses & & \textbf{00000}\\
+Dec 23 FN, Dec 24, Dec 25 & $J=Q\oplus\n Q=1$, $K=0$ & set every clock & \textbf{1111}\\
+Sep 26 S1 (3 pulses), S2 (5) & $J=\overline{Q\n Q}=1$, $K=1$ & toggle & \textbf{101}, \textbf{10101}
+\end{tabular}\par\medskip
+\textbf{Two flip-flops, cleared to 00, $Y=Q_2$.}\\
+Apr 24 AN: $J_1=Q_2,K_1=\n{Q_2}$ means $D_1=Q_2$. $J_2=\n{Q_1},K_2=Q_1$ means $D_2=\n{Q_1}$. $00\to01\to11\to10\to00$, so $Y=\mathbf{1100}$.\\
+Apr 24 FN: $D_1=\n{Q_2}$, $D_2=Q_1$. $00\to10\to11\to01\to00$, so $Y=\mathbf{0110}$.
+\end{solved}
+
+\begin{variant}{$J=K=1$ on the first, $J_2=K_2=Q_1$}
+$Q_1$ toggles every clock; $Q_2$ toggles when $Q_1$ was 1: $Q_1Q_2 = 00\to10\to01\to11\to00$. $Y=\mathbf{0110}$. This is a 2-bit counter.
+\end{variant}
+
+\begin{variant}{NOR of $Q$ and $\n Q$ into $J$, $K=0$}
+$J=0,K=0$: hold. Output stays \textbf{0000}.
+\end{variant}
+
+\begin{trap}
+``Do not write the initial state.'' The answer starts with the output after the \emph{first} pulse. Writing 01010 instead of 10101 scores 0.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P58.}] One J-K, start 0, $J=Q+\n Q$, $K=J$. Output for 4 pulses?
+
+\item[\textbf{P59.}] One J-K, start 1, $J=Q\odot\n Q$, $K=\n J$. Output for 3 pulses?
+
+\item[\textbf{P60.}] Two J-K, start 00: $J_1=\n{Q_2},K_1=1$; $J_2=Q_1,K_2=1$. $Q_2$ for 5 pulses?
+
+\item[\textbf{P61.}] One J-K, start 0, $J=1$, $K=Q$. Output for 4 pulses?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Gated D latch: what is $Q$ at time $t$?}
+\noindent{\small\color{mute}Week 7 $\cdot$ 3 marks $\cdot$ Dec 25 (and both Quiz 2 papers)}\par\smallskip
+
+\begin{idea}
+A latch is a door. While the write enable (WE) is 1 the door is open and $Q$ follows $D$ live. When WE falls the door shuts and $Q$ is frozen at whatever $D$ was at that moment.
+\end{idea}
+
+\begin{center}\begin{tikzpicture}[x=.42cm,y=.5cm,font=\small,thick]
+\foreach \x in {0,5,10,15,20}{\draw[gray!40] (\x,-.3) -- (\x,5.4);\node[gray,below] at (\x,-.3){\x};}
+\node[left] at (0,4.4){WE};\draw (0,5) -- (5,5) -- (5,4) -- (10,4) -- (10,5) -- (15,5) -- (15,4) -- (20,4);
+\node[left] at (0,2.4){$D$};\draw (0,3) -- (6,3) -- (6,2) -- (12,2) -- (12,3) -- (18,3) -- (18,2) -- (20,2);
+\node[left] at (0,.4){$Q$};\draw[acc,very thick] (0,1) -- (10,1) -- (10,0) -- (12,0) -- (12,1) -- (20,1);
+\draw[bad,dashed] (16,-.3) -- (16,5.4) node[above]{16 ns};
+\end{tikzpicture}\end{center}
+\begin{formula}
+\textbf{1.} WE has toggled $\lfloor t/p\rfloor$ times. Even: high. Odd: low.\par
+\textbf{2.} WE high: $Q=D(t)$. \quad WE low: go back to when WE last fell, $t_f=\lfloor t/p\rfloor p$, and read $D$ just \emph{before} $t_f$.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Dec 25 Q17: WE every 5 ns, $D$ every 6 ns (the paper prints ``seconds''), both start at 1, $t=16$. $\lfloor16/5\rfloor=3$: odd, so WE is low and fell at 15. $D$ is 1 on $[12,18)$, so $Q=\mathbf1$.
+\end{solved}
+
+\begin{variant}{WE high at $t$}
+WE every 5, $D$ every 8, $t=23$: $\lfloor23/5\rfloor=4$, even, high. $D$: $\lfloor23/8\rfloor=2$, even, 1. $Q=\mathbf1$.
+\end{variant}
+
+\begin{variant}{When the frozen value differs}
+WE every 4, $D$ every 7, $t=30$: low since 28. $D$ on $[21,28)$ is 0, so $Q=\mathbf0$ although $D(30)=1$.
+\end{variant}
+
+\begin{trap}
+Reading $D$ at time $t$ when WE is low. First ask: is the door open?
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P62.}] WE 4 ns, $D$ 6 ns, $t=22$ (both start at 1). $Q$?
+
+\item[\textbf{P63.}] WE 5 ns, $D$ 7 ns, $t=17$. $Q$?
+
+\item[\textbf{P64.}] WE 3 ns, $D$ 5 ns, $t=19$. $Q$?
+
+\item[\textbf{P65.}] WE 6 ns, $D$ 4 ns, $t=33$. $Q$?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Timing diagram: two D flip-flops and a gate}
+\noindent{\small\color{mute}Week 7 $\cdot$ 3 marks (MCQ) $\cdot$ Dec 25 (and both Quiz 2 papers)}\par\smallskip
+
+\begin{idea}
+Each flip-flop photographs its input once per clock, at the rising edge. $Y$ is computed from the two photographs. Between edges nothing new is photographed, so $Y$ cannot change.
+\end{idea}
+
+\begin{formula}
+\textbf{1.} Mark the rising edges. \textbf{2.} Cross out every option where $Y$ changes anywhere else. \textbf{3.} At each edge read $x_1,x_2$ and apply the gate. XNOR: 1 if equal. XOR: 1 if different.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Dec 25 Q18, $Y=Q_1\odot Q_2$. Inputs that move at an edge are read at their \emph{new} value:\\
+\begin{tabular}{@{}l|cccccc@{}}rising edge & 1 & 2 & 3 & 4 & 5 & 6\\\hline $x_1$ & 1&1&1&0&0&1\\ $x_2$ & 1&0&0&1&0&1\\ $Y$ & 1&0&0&0&1&1\end{tabular}\par\smallskip
+$Y$ starts at 1 (both flip-flops hold 0), drops at edge 2, returns at edge 5: option \textbf C. If you read the \emph{old} values you get $0,1,0,1,0,1$, which no option shows. That is how we know which convention the paper uses.
+\end{solved}
+
+\begin{variant}{Same inputs, XOR}
+$Y$ is the complement: $0,1,1,1,0,0$, starting from 0.
+\end{variant}
+
+\begin{variant}{Same inputs, AND}
+$Y=1$ only at edges 1 and 6.
+\end{variant}
+
+\begin{trap}
+If an option copies every wiggle of $x_1$ or $x_2$, it shows a plain gate or a latch, not a flip-flop circuit.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P66.}] At five rising edges $x_1=1,0,0,1,1$ and $x_2=1,1,0,0,1$. $Y=Q_1\odot Q_2$ after each edge?
+
+\item[\textbf{P67.}] Same inputs, $Y=Q_1\oplus Q_2$?
+
+\item[\textbf{P68.}] Same inputs, $Y=\overline{Q_1+Q_2}$?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{MOV machine code}
+\noindent{\small\color{mute}Week 10 $\cdot$ 3 marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+A processor only reads bits. An instruction format is a form with boxes: some boxes are pre-printed (\texttt{0010 11}), the others are labelled $d$ or $r$. You write the destination register number in the $d$ boxes and the source register number in the $r$ boxes, then read the 16 bits as four hex digits.
+\end{idea}
+
+\begin{formula}
+\texttt{MOV Rd, Rr} copies $R_r$ \textbf{into} $R_d$. ``From $R_{30}$ to $R_{23}$'' means $r=30$, $d=23$.\par
+Write $d$ and $r$ as 5 bits. Go through the pattern left to right; each time you meet a $d$ take the next unused bit of $d$, \textbf{MSB first}; same for $r$.
+\end{formula}
+
+\begin{center}\begin{tikzpicture}[font=\small\ttfamily,x=.62cm]
+\foreach \c/\i in {0/0,0/1,1/2,0/3,1/4,1/5,r/6,d/7,d/8,r/9,d/10,r/11,r/12,d/13,r/14,d/15}{\pgfmathsetmacro\g{floor(\i/4)*.35}\draw (\i+\g,0) rectangle ++(1,.6);\node at (\i+\g+.5,.3){\c};}
+\foreach \c/\i/\k in {1/6/acc,1/7/bad,0/8/bad,1/9/acc,1/10/bad,1/11/acc,1/12/acc,1/13/bad,0/14/acc,1/15/bad}{\pgfmathsetmacro\g{floor(\i/4)*.35}\draw[->,\k] (\i+\g+.5,0) -- ++(0,-.35);\node[\k] at (\i+\g+.5,-.6){\textbf{\c}};}
+\foreach \h/\i in {2/0,F/4,7/8,D/12}{\pgfmathsetmacro\g{\i/4*.35}\node[font=\large\ttfamily\bfseries] at (\i+\g+2,-1.25){\h};}
+\end{tikzpicture}\\{\small $R_{30}\to R_{23}$: \textcolor{acc}{$r=11110$}, \textcolor{bad}{$d=10111$}. Answer 0x2F7D.}\end{center}
+\begin{solved}{Every past-paper version, solved}
+\scriptsize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lllllll@{}}\toprule Paper & format & move & $d$ & $r$ & bits & answer \textcolor{bad}{(wrong key)}\\\midrule
+Dec 23 AN & \texttt{0010 11rr dddd rrrd} & $R_{25}\to R_{15}$ & 01111 & 11001 & \texttt{0010 1111 0111 0011} & \textbf{0x2F73} \textcolor{bad}{0x2F79}\\
+Dec 23 FN & \texttt{0010 11rd drdr rdrd} & $R_{30}\to R_{23}$ & 10111 & 11110 & \texttt{0010 1111 0111 1101} & \textbf{0x2F7D} \textcolor{bad}{0x2D48}\\
+Apr 24 AN & \texttt{0010 11dr drdr rdrd} & $R_{30}\to R_{23}$ & 10111 & 11110 & \texttt{0010 1111 0111 1101} & \textbf{0x2F7D} \textcolor{bad}{0x2FBE}\\
+Apr 24 FN & \texttt{0010 11rd drdr rdrd} & $R_{30}\to R_{23}$ & 10111 & 11110 & \texttt{0010 1111 0111 1101} & \textbf{0x2F7D}\\
+Dec 24 & \texttt{0010 11rd drdr rrdd} & $R_{12}\to R_{7}$ & 00111 & 01100 & \texttt{0010 1100 0111 0011} & \textbf{0x2C73} \textcolor{bad}{0x2E39}\\
+Aug 25 & \texttt{0010 11rd drdr rrdd} & $R_{3}\to R_{21}$ & 10101 & 00011 & \texttt{0010 1101 0010 1101} & \textbf{0x2D2D} \textcolor{bad}{0x2D4D}\\
+Dec 25 & \texttt{0010 11rd drdr rrdd} & $R_{25}\to R_{18}$ & 10010 & 11001 & \texttt{0010 1111 0100 0110} & \textbf{0x2F46}\\
+Sep 26 S1 & \texttt{0010 11dr drdr rdrd} & $R_{3}\to R_{21}$ & 10101 & 00011 & \texttt{0010 1110 0010 1011} & \textbf{0x2E2B}\\
+Sep 26 S2 & \texttt{0010 11dr drdr rrdd} & $R_{3}\to R_{21}$ & 10101 & 00011 & \texttt{0010 1110 0010 1101} & \textbf{0x2E2D}\\
+\bottomrule\end{tabular}
+\end{solved}
+
+\begin{variant}{The real AVR format}
+The pattern \texttt{0010 11rd dddd rrrr} is the actual AVR \texttt{MOV}. $R_5\to R_{20}$: $d=10100$, $r=00101$: \texttt{0010 1101 0100 0101} = \textbf{0x2D45}.
+\end{variant}
+
+\begin{variant}{Decode}
+0x2E99 with format \texttt{0010 11rd drdr rrdd}: bits \texttt{0010 1110 1001 1001}. The $d$ positions give 01001 = 9, the $r$ positions 10110 = 22. So \textbf{$R_{22}\to R_9$}.
+\end{variant}
+
+\begin{trap}
+Three ways to lose it: swapping source and destination; writing 4 bits for a small register ($R_3$ is 00011, not 0011); and taking bits from the right-hand end. After writing the answer, read the $d$ boxes back and check you get $d$.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P69.}] Format \texttt{0010 11rd drdr rdrd}, move $R_{10}$ to $R_{28}$.
+
+\item[\textbf{P70.}] Format \texttt{0010 11dr drdr rrdd}, move $R_{17}$ to $R_6$.
+
+\item[\textbf{P71.}] Format \texttt{0010 11rr dddd rrrd}, move $R_8$ to $R_{31}$.
+
+\item[\textbf{P72.}] Format \texttt{0010 11rd drdr rrdd}, move $R_{12}$ to $R_7$ (Dec 24; check you get the corrected value).
+
+\item[\textbf{P73.}] 0x2E2D in format \texttt{0010 11dr drdr rrdd}: which register is the source?
+
+\item[\textbf{P74.}] Format \texttt{0010 11rd dddd rrrr}, move $R_{31}$ to $R_0$.
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Instruction length and control-word fields}
+\noindent{\small\color{mute}Week 10 $\cdot$ $3+3$ marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+An instruction must say \emph{what} to do and \emph{on which} registers. Naming one thing out of 32 takes 5 bits, because $2^5=32$. Add the bits for each thing you have to name. The second question runs the same idea backwards: given the width of a field, how many things can it name?
+\end{idea}
+
+\begin{formula}
+Bits $=\lceil\log_2(\#\text{operations})\rceil+k\,\lceil\log_2(\#\text{registers})\rceil$.\par
+$k=3$ if the result goes to a \textbf{separate / third} register. $k=2$ if it goes back into \textbf{the register containing the first operand}.\par
+A field of $b$ bits can name $2^b$ things.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}lrrcl|l@{}}\toprule Paper & regs & ops & fields & bits & control-word question\\\midrule
+Dec 23 AN & 32 & 7 & 3 & $3+3\cdot5=\mathbf{18}$ & inst. \texttt{0110}: $2^4=\mathbf{16}$ instructions\\
+Dec 23 FN & 64 & 6 & 2 & $3+2\cdot6=\mathbf{15}$ & reg. \texttt{1100}: \textbf{16}\\
+Apr 24 AN & 32 & 4 & 2 & $2+2\cdot5=\mathbf{12}$ & reg. \texttt{11001}: \textbf{32}\\
+Apr 24 FN & 32 & 6 & 2 & $3+2\cdot5=\mathbf{13}$ & reg. \texttt{1100}: \textbf{16}\\
+Dec 24 & 64 & 8 & 3 & $3+3\cdot6=\mathbf{21}$ & reg. \texttt{110}: \textbf8\\
+Aug 25 & 32 & 8 & 3 & $3+3\cdot5=\mathbf{18}$ & reg. \texttt{110}: \textbf8\\
+Dec 25 & 64 & 16 & 3 & $4+3\cdot6=\mathbf{22}$ & Src1 \texttt{10101}: \textbf{32}\\
+Sep 26 S1 & 512 & 8 & 3 & $3+3\cdot9=\mathbf{30}$ & reg. \texttt{110}: \textbf8\\
+Sep 26 S2 & 256 & 8 & 3 & $3+3\cdot8=\mathbf{27}$ & reg. \texttt{110}: \textbf8\\
+\bottomrule\end{tabular}
+\end{solved}
+
+\begin{variant}{Add an immediate}
+32 registers, 8 operations, two register fields and an 8-bit constant: $3+2\cdot5+8=\mathbf{21}$.
+\end{variant}
+
+\begin{variant}{Backwards}
+A 16-bit instruction has three register fields for 16 registers. Opcode bits: $16-12=4$, so at most $2^4=\mathbf{16}$ operations.
+\end{variant}
+
+\begin{trap}
+``Registers that can be stored in the \emph{instruction file}'' (Aug 25, Sep 26) is sloppy wording for the register file: use the register field. Also, the opcode does not depend on which operation is performed; count all of them.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P75.}] 128 registers, 10 operations, result in a third register. Bits?
+
+\item[\textbf{P76.}] 16 registers, 5 operations, result in the first operand's register. Bits?
+
+\item[\textbf{P77.}] Control word: instruction 01101, Reg X 1010, Reg Y 0011, Reg Z 1111. Maximum instructions?
+
+\item[\textbf{P78.}] Same word. Maximum registers?
+
+\item[\textbf{P79.}] 24-bit instruction, 64 registers, three register fields. Maximum operations?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Common-bus control word}
+\noindent{\small\color{mute}Week 12 $\cdot$ 3 marks $\cdot$ all 9 papers}\par\smallskip
+
+\begin{idea}
+A \textbf{bus} is one shared set of wires, like one road linking memory and all registers. Only one source may put a value on the road; any number of receivers may take it off. The control word is eight on/off switches that say who speaks and who listens.
+\end{idea}
+
+\begin{center}\begin{tikzpicture}[font=\small,thick]
+\draw[line width=3pt,gray!60] (-.6,0) -- (11.6,0);\node[gray] at (12.1,0){bus};
+\foreach \n/\x/\a/\b in {Memory/0/Write/Read,Register X/3.2/Input/Output,Register Y/6.4/Input/Output,Register Z/9.6/Input/Output}{\draw[fill=white] (\x,1) rectangle ++(1.9,.8);\node at (\x+.95,1.4){\n};\draw[->] (\x+.4,0) -- (\x+.4,1);\draw[->] (\x+1.5,1) -- (\x+1.5,0);\node[font=\scriptsize,left=-1pt] at (\x+.42,.5){\a};\node[font=\scriptsize,right=-1pt] at (\x+1.48,.5){\b};}
+\end{tikzpicture}\end{center}
+\begin{formula}
+\begin{tabular}{@{}l|cccccccc@{}}bit & MR & MW & X$_{in}$ & X$_{out}$ & Y$_{in}$ & Y$_{out}$ & Z$_{in}$ & Z$_{out}$\\value & 80 & 40 & 20 & 10 & 08 & 04 & 02 & 01\end{tabular} (hex)\par\smallskip
+Source: its \textbf{Output} bit (memory: Read). Destination: its \textbf{Input} bit (memory: Write). Add the hex values.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\begin{tabular}{@{}lllll@{}}\toprule Paper & transfer & bits on & & answer\\\midrule
+Dec 23 AN & memory $\to$ Y & MR, Y$_{in}$ & $80+08$ & \textbf{0x88}\\
+Dec 23 FN & Z $\to$ X and Y & Z$_{out}$, X$_{in}$, Y$_{in}$ & $01+20+08$ & \textbf{0x29}\\
+Apr 24 AN & Y $\to$ X & Y$_{out}$, X$_{in}$ & $04+20$ & \textbf{0x24}\\
+Apr 24 FN; Dec 25 (A $\to$ B) & X $\to$ Y & X$_{out}$, Y$_{in}$ & $10+08$ & \textbf{0x18}\\
+Dec 24, Aug 25 & Z $\to$ Y & Z$_{out}$, Y$_{in}$ & $01+08$ & \textbf{0x09}\\
+Sep 26 S1 & Z $\to$ X & Z$_{out}$, X$_{in}$ & $01+20$ & \textbf{0x21}\\
+Sep 26 S2 & X $\to$ Z & X$_{out}$, Z$_{in}$ & $10+02$ & \textbf{0x12}\\\bottomrule\end{tabular}
+\end{solved}
+
+\begin{variant}{Register to memory}
+X $\to$ memory: X$_{out}$ + MW = $10+40$ = \textbf{0x50}.
+\end{variant}
+
+\begin{variant}{Memory to two registers}
+Memory $\to$ X and Z: $80+20+02$ = \textbf{0xA2}.
+\end{variant}
+
+\begin{trap}
+Input and Output are named from the \emph{register's} side, not the bus's. The example value printed in the question (``e.g. 0x24'') is a format hint, not the answer. Check the column order in the table each time.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P80.}] Y $\to$ Z?
+
+\item[\textbf{P81.}] Memory $\to$ X?
+
+\item[\textbf{P82.}] X $\to$ Y and Z?
+
+\item[\textbf{P83.}] Z $\to$ memory?
+
+\item[\textbf{P84.}] What does 0x06 do?
+
+\end{practice}
+
+\needspace{13\baselineskip}
+\section{Memory size}
+\noindent{\small\color{mute}Week 10 $\cdot$ 3 marks $\cdot$ Dec 23 to Dec 24 (5 papers), not since}\par\smallskip
+
+\begin{idea}
+Memory is a street of numbered houses. \textbf{Address space} is how many houses there are. \textbf{Addressability} is how many bits live in each house. Total = houses $\times$ bits per house.
+\end{idea}
+
+\begin{formula}
+Total bits = locations $\times$ addressability. Bytes = bits $\div\,8$. \qquad $k$ address lines give $2^k$ locations.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small Dec 23 AN: 32-bit, space 128, in bytes: $128\cdot32/8=\mathbf{512}$. \quad Dec 23 FN: 16-bit, 64: $64\cdot16/8=\mathbf{128}$.\par
+``8-bit addressability, address space size of $N$ bits'', answer in bits: Apr 24 AN $20\cdot8=\mathbf{160}$; Apr 24 FN $18\cdot8=\mathbf{144}$; Dec 24 $24\cdot8=\mathbf{192}$.
+\end{solved}
+
+\begin{variant}{With address lines}
+16 address lines, 8-bit addressability: $2^{16}=65536$ locations of 1 byte = \textbf{65536 bytes}.
+\end{variant}
+
+\begin{variant}{Find the address lines}
+512 bytes with 32-bit addressability: $512/4=128$ locations, so \textbf{7} lines.
+\end{variant}
+
+\begin{trap}
+Read the unit asked for: bits or bytes. For the ``$N$ bits'' wording a textbook would say $2^N\times8$, but the key has been $N\times8$ all three times. Write the key's version.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P85.}] 16-bit addressability, address space 256. Bytes?
+
+\item[\textbf{P86.}] 8-bit addressability, ``address space size of 22 bits''. Bits, as the exam keys it?
+
+\item[\textbf{P87.}] 10 address lines, 16-bit addressability. Bytes?
+
+\end{practice}
+
+
+\needspace{13\baselineskip}
+\section{The one-off questions (Aug 25 and Dec 25)\label{sec:oneoff}}
+\noindent{\small\color{mute}Weeks 1, 2 $\cdot$ 3 marks each. These decide 45 versus 50.}\par\smallskip
+
+\begin{idea}
+These have no template, but all four fall to the same blunt weapon: \textbf{write the truth table or plug in numbers}. Do not hunt for a clever trick. A 16-row table takes two minutes and cannot lie to you.
+\end{idea}
+
+\begin{formula}
+\textbf{Number base.} $(11)_b=b+1$, $(22)_b=2b+2$. For $x^2-Sx+P=0$: $S$ = sum of the roots, $P$ = product.\par
+\textbf{Probability of $f=1$} $=\dfrac{\text{rows with }f=1}{2^n}$. Simplify first.\par
+\textbf{Missing gates.} Write $f$ from the picture, then kill options with single rows.\par
+\textbf{A bar over a product} is NAND: $\overline{xyz}$ is 0 only at 111. $\n x\,\n y\,\n z$ is 1 only at 000.
+\end{formula}
+
+\begin{solved}{Every past-paper version, solved}
+\small\textbf{Dec 25 Q6.} $x^2-(11)_bx+(22)_b=0$ with roots 3 and 6. Sum: $b+1=9$, so $b=\mathbf8$. Check the product: $2\cdot8+2=18=3\cdot6$.\par\smallskip
+\textbf{Aug 25 Q9.} Upper part: $\n xy(\n wz+\n z)$. Lower part: $y(x+\n xwz)$. Take out $y$. If $x=1$ the lower part gives 1. If $x=0$ we get $\n wz+\n z+wz=z+\n z=1$. So $f=y$ and $P=\mathbf{0.5}$. \textcolor{bad}{Key: 5}.\par\smallskip
+\textbf{Dec 25 Q7.} From the picture $f=\mathrm{GT2}(\n x,yz)\cdot\mathrm{GT1}(z,w)$; the target is $(x+\n y)zw+\n zw$. With GT2 = NAND the first factor is $x+\n y+\n z$, as needed. GT1 must then equal $w$ alone. OR gives 1 at $z=1,w=0$; AND gives 0 at $z=0,w=1$. Neither works: \textbf{E}. \textcolor{bad}{Key: B}.\par\smallskip
+\textbf{Dec 25 Q13.} $F=\overline{xyz}+\n xy+x\n z$ as printed is 1 on rows 000 to 110 and 0 on 111, which is not in the options: \textbf{B, None of these}. Read as $\n x\,\n y\,\n z+\n xy+x\n z$ it gives 1,0,1,1,1,0,1,0 = option C, \textcolor{bad}{which is the key}. On the day, look closely at whether the bar is broken.
+\end{solved}
+
+\begin{variant}{Another base}
+$x^2-(14)_bx+(43)_b=0$ has roots 5 and 7. $b+4=12$, so $b=\mathbf8$. Check: $4\cdot8+3=35$.
+\end{variant}
+
+\begin{variant}{Another probability}
+$f=(x\oplus y)(z+w)$. Independent parts: $\frac12\cdot\frac34=\mathbf{0.375}$.
+\end{variant}
+
+\begin{variant}{Missing gate done right}
+If the target were $f=(x+\n y)zw$, then GT2 = NAND and GT1 = AND: $(x+\n y+\n z)zw=(x+\n y)zw$. \textbf{AND, NAND}.
+\end{variant}
+
+\begin{trap}
+When your truth table contradicts every option, choose ``None of these'' calmly. It is the key in five papers, and should have been twice more in Dec 25.
+\end{trap}
+
+\begin{practice}
+
+\item[\textbf{P88.}] $x^2-(12)_bx+(26)_b=0$ has roots 4 and 5. $b$?
+
+\item[\textbf{P89.}] $f=xy+\n zw$, inputs random. $P(f=1)$?
+
+\item[\textbf{P90.}] How many rows give $F=1$ for $F=\overline{xy}+z$ (3 variables)?
+
+\item[\textbf{P91.}] Output column (000 to 111) of $F=\n x\,\n y\,\n z+xz$?
+
+\item[\textbf{P92.}] $P(f=1)$ for $f=x\oplus y\oplus z$?
+
+\end{practice}
+
+\part*{Part B: insurance topics}\addcontentsline{toc}{part}{Part B: insurance topics}
+\noindent On the syllabus, but never or barely asked. One worked example each. Spend at most 2 hours here, and only after Part A is automatic.
+
+\section{Combinational extras (Weeks 3 to 6)}
+
+\begin{worked}{Expression to minterm list}
+$F(A,B,C,D)=A\n B+BCD$. Write a 4-place pattern per term, with a dash for a missing variable: $A\n B=$ \texttt{10{-}{-}} $\to$ 8, 9, 10, 11; $BCD=$ \texttt{-111} $\to$ 7, 15. $F=\Sigma(7,8,9,10,11,15)$.
+\end{worked}
+
+\begin{worked}{K-map with several groups}
+\begin{minipage}{.6\linewidth}$\Sigma(0,2,5,7,8,10,13,15)$. Four corners: $\n B\,\n D$. Centre square: $BD$. $F=\n B\,\n D+BD=B\odot D$: 2 product terms, 4 literals. A group of $2^k$ cells removes $k$ variables. Don't-cares (X) may join a group if they make it bigger.\end{minipage}\hfill\begin{tikzpicture}[x=.6cm,y=.5cm,font=\small,baseline=(current bounding box.center)]
+\foreach \r/\l in {0/00,1/01,2/11,3/10}{\node at (-.45,-\r-.5){\l};\node at (\r+.5,.4){\l};}\draw[step=1] (0,0) grid (4,-4);
+\foreach \x/\y in {0/0,3/0,0/3,3/3,1/1,2/1,1/2,2/2}{\node at (\x+.5,-\y-.5){\textbf1};}
+\draw[very thick,bad] (1.07,-1.07) rectangle (2.93,-2.93);\draw[very thick,acc] (0,-.9) -- (.9,-.9) -- (.9,0) (3.1,0) -- (3.1,-.9) -- (4,-.9) (0,-3.1) -- (.9,-3.1) -- (.9,-4) (3.1,-4) -- (3.1,-3.1) -- (4,-3.1);
+\end{tikzpicture}
+\end{worked}
+
+\begin{worked}{Full adder and ripple-carry delay}
+Sum $=A\oplus B\oplus C_{in}$, $C_{out}=AB+AC_{in}+BC_{in}$. In a 16-bit ripple adder with carry 2 ns and sum 3 ns per stage, the carry crosses 15 stages, then the last sum forms: $15\cdot2+3=\mathbf{33}$ ns. General: $(n-1)t_c+t_s$.
+\end{worked}
+
+\begin{worked}{PLA and ROM size}
+5 inputs, 8 product terms, 3 outputs. PLA: $8\,(2\cdot5+3)=\mathbf{104}$ connections, because each input arrives both plain and inverted. ROM for the same job: $2^5\cdot3=\mathbf{96}$ bits, every row stored.
+\end{worked}
+
+\begin{worked}{7-segment display (Week 6, never asked)}
+\begin{minipage}{.76\linewidth}Segments $a$ to $g$: top, upper right, lower right, bottom, lower left, upper left, middle.\par Order $abcdefg$: 0 = 1111110, 1 = 0110000, 2 = 1101101, 3 = 1111001, 4 = 0110011, 5 = 1011011, 6 = 1011111, 7 = 1110000, 8 = 1111111, 9 = 1111011.\par Common cathode: 1 lights a segment. Common anode: invert every bit, so 4 is 1001100. BCD inputs 1010 to 1111 are don't-cares.\end{minipage}\hfill\begin{tikzpicture}[scale=.62,line width=3pt,font=\small,baseline=(current bounding box.center)]
+\draw (0.15,4) -- (1.85,4);\draw (2,3.85) -- (2,2.15);\draw (2,1.85) -- (2,.15);\draw (.15,0) -- (1.85,0);\draw (0,.15) -- (0,1.85);\draw (0,2.15) -- (0,3.85);\draw (.15,2) -- (1.85,2);
+\node at (1,4.45){a};\node at (2.45,3){b};\node at (2.45,1){c};\node at (1,-.45){d};\node at (-.45,1){e};\node at (-.45,3){f};\node at (1,2.45){g};\end{tikzpicture}
+\end{worked}
+
+\begin{worked}{Building bigger blocks}
+A 4-to-16 decoder from 2-to-4 decoders with enable: 4 for the outputs + 1 to drive the enables = \textbf5. An 8-bit equality comparator: 8 XNORs + 7 two-input ANDs = \textbf{15} gates. A 2-bit ``greater than'': $A_1\n{B_1}+(A_1\odot B_1)A_0\n{B_0}$.
+\end{worked}
+
+\section{Sequential extras (Weeks 8, 9)}
+
+\begin{worked}{Shift register}
+Holds 1011 and shifts right with serial input 0, then 1: $1011\to0101\to\mathbf{1010}$. One bit enters at one end and one leaves at the other.
+\end{worked}
+
+\begin{worked}{Ripple counter frequency and speed}
+Each toggle flip-flop halves the frequency. 64 kHz through 4 of them: $64/2^4=\mathbf4$ kHz. With 10 ns per flip-flop the change ripples through all 4: $f_{max}=1/(40\text{ ns})=\mathbf{25}$ MHz. A synchronous counter waits for one flip-flop delay only.
+\end{worked}
+
+\begin{worked}{Maximum clock frequency}
+Clock-to-$Q$ 2 ns, longest logic path 7 ns, setup 1 ns. $T\ge2+7+1=10$ ns, so $f_{max}=\mathbf{100}$ MHz. Hold time does not enter.
+\end{worked}
+
+\begin{worked}{Design a counter with J-K flip-flops}
+$00\to11\to10\to01\to00$ (state $Q_1Q_2$). Excitation: $0\to0$: J=0; $0\to1$: J=1; $1\to0$: K=1; $1\to1$: K=0; the other input is a don't-care. $Q_2$ changes every step: $J_2=K_2=1$. $Q_1$ changes exactly when $Q_2=0$: $J_1=K_1=\n{Q_2}$. Check: 00: both flip $\to11$; 11: only $Q_2\to10$; 10: both $\to01$; 01: only $Q_2\to00$. With D flip-flops, $D$ is just the next-state column.
+\end{worked}
+
+\begin{worked}{Sequence detector}
+Detect 101 with overlap in 1101011. Matches end at positions 4 and 6 ($1\,\underline{101}\,011$ and $110\underline{101}1$; the middle 1 is shared): \textbf2 detections. \textbf{Moore}: output depends on the state only. \textbf{Mealy}: on state and input, usually one state fewer.
+\end{worked}
+
+\section{ISA, ALU and CPU extras (Weeks 10 to 12)}
+
+\begin{worked}{ALU addition and flags}
+$01100100+00110010$ (100 + 50) = 10010110. Carry out of the top bit: C = 0. The top bit is 1: N = 1. Not zero: Z = 0. Two positives gave a ``negative'': signed overflow V = 1. \textbf{Rule:} overflow only if both operands have the same sign and the result has the other. To subtract, feed $\n B$ and $C_{in}=1$; a row of XOR gates with a mode bit does the flipping.
+\end{worked}
+
+\begin{worked}{Encoding a load-immediate}
+\texttt{LDI Rd, K} has format \texttt{1110 KKKK dddd KKKK} with $dddd=d-16$ (only $R_{16}$ to $R_{31}$). \texttt{LDI R20, 45}: $K=0010\,1101$, $dddd=0100$: \texttt{1110 0010 0100 1101} = \textbf{0xE24D}. Same family: ADD \texttt{0000 11rd dddd rrrr}, SUB \texttt{0001 10rd}, AND \texttt{0010 00rd}, EOR \texttt{0010 01rd}, OR \texttt{0010 10rd}.
+\end{worked}
+
+\begin{worked}{Tracing a program}
+\texttt{LDI R16, 12; LDI R17, 10; MOV R18, R16; AND R18, R17; ADD R18, R16}. R18 = 12; $1100\wedge1010=1000=8$; $8+12=\mathbf{20}$. \texttt{OP Rd, Rr} always means Rd $\leftarrow$ Rd OP Rr. Results wrap at 256.
+\end{worked}
+
+\begin{worked}{CPU time}
+$10^6$ instructions at 2 GHz: 50\% CPI 1, 30\% CPI 4, 20\% CPI 2. Average CPI $=0.5+1.2+0.4=2.1$. Time $=IC\times CPI/f=10^6\cdot2.1/(2\cdot10^9)=\mathbf{1.05}$ ms.
+\end{worked}
+
+\section{One-mark facts}
+\begin{multicols}{2}\small\begin{itemize}\setlength{\itemsep}{1pt}
+\item Abstraction: transistors, gates, microarchitecture, ISA, program.
+\item ISA = the contract between software and hardware.
+\item CMOS: nMOS conducts on 1 (pulls down), pMOS on 0 (pulls up).
+\item Combinational: output depends on inputs only. Sequential: also on stored state, through feedback.
+\item De Morgan: $\overline{A+B}=\n A\,\n B$, $\overline{AB}=\n A+\n B$.
+\item $A+\n AB=A+B$; $(A+B)(A+C)=A+BC$.
+\item Decoder outputs = the minterms. Decoder + OR = any function.
+\item MUX: $2^n$ data, $n$ selects. DEMUX is its inverse. Encoder is the inverse of a decoder.
+\item PLA: both planes programmable. ROM: AND plane fixed.
+\item K-map labels use Gray code so neighbours differ in one bit.
+\item Latch = level-sensitive. Flip-flop = edge-triggered.
+\item NOR SR latch: 11 forbidden. NAND SR latch: 00 forbidden.
+\item Master--slave cures J-K race-around.
+\item $D=\n Q$ divides the clock by 2.
+\item $n$-bit register = $n$ flip-flops.
+\item Up counter bit toggles when all lower bits are 1; down, when all are 0.
+\item One-hot FSM: one flip-flop per state.
+\item PC: address of the next instruction. IR: the current instruction. MAR: address. MDR: data.
+\item Instruction cycle: fetch, decode, execute.
+\item RISC: fixed length, load/store, many registers.
+\item Tri-state buffers let many sources share a bus.
+\item $n$-bit two's complement: $-2^{n-1}$ to $2^{n-1}-1$. Sign-extend by copying the MSB.
+\item ALU = all operations computed, a MUX picks one.
+\item CircuitVerse: light green = 1, dark green = 0.
+\end{itemize}\end{multicols}
+\section{Extra practice: insurance topics}
+
+\begin{practice}
+
+\item[\textbf{P93.}] List the minterms of $F(A,B,C,D)=\n A C+AB\n D$.
+
+\item[\textbf{P94.}] Minimal SOP of $\Sigma(1,3,5,7,12,13)$: how many product terms?
+
+\item[\textbf{P95.}] 32-bit ripple adder, carry 1 ns, sum 2 ns. Worst-case delay (ns)?
+
+\item[\textbf{P96.}] PLA: 6 inputs, 10 product terms, 4 outputs. Connections?
+
+\item[\textbf{P97.}] $abcdefg$ for the digit 5, common anode?
+
+\item[\textbf{P98.}] Register 0110 shifts left, serial input 1, then 1. Contents?
+
+\item[\textbf{P99.}] 1 MHz clock, 5-stage ripple counter. Output frequency in kHz?
+
+\item[\textbf{P100.}] Clock-to-$Q$ 1 ns, logic 12 ns, setup 2 ns. $f_{max}$ in MHz (2 decimals)?
+
+\item[\textbf{P101.}] 8-bit add $11000000+10000001$. Is there signed overflow?
+
+\item[\textbf{P102.}] \texttt{LDI R31, 255}: machine code?
+
+\item[\textbf{P103.}] \texttt{ADD R3, R17} in \texttt{0000 11rd dddd rrrr}?
+
+\item[\textbf{P104.}] 2 million instructions, CPI 1.5, 1 GHz. CPU time in ms?
+
+\end{practice}
+
+\section*{Answers to all practice problems}\addcontentsline{toc}{section}{Answers to all practice problems}
+\noindent Every value below was computed by \texttt{CSD\_solvers.py} functions or checked by an assertion, not typed from memory.
+\begin{multicols}{3}\small\raggedright\noindent
+\textbf{P1} \ TRUE\\
+\textbf{P2} \ TRUE\\
+\textbf{P3} \ 1001\\
+\textbf{P4} \ 1010\\
+\textbf{P5} \ 7\\
+\textbf{P6} \ 11100001\\
+\textbf{P7} \ 00101100\\
+\textbf{P8} \ 11000000\\
+\textbf{P9} \ -42\\
+\textbf{P10} \ 11111111\\
+\textbf{P11} \ 5\\
+\textbf{P12} \ 11\\
+\textbf{P13} \ 4\\
+\textbf{P14} \ 10\\
+\textbf{P15} \ 4\\
+\textbf{P16} \ 3\\
+\textbf{P17} \ 1\\
+\textbf{P18} \ 1\\
+\textbf{P19} \ 2\\
+\textbf{P20} \ 3\\
+\textbf{P21} \ 1\\
+\textbf{P22} \ 1\\
+\textbf{P23} \ 2\\
+\textbf{P24} \ 15\\
+\textbf{P25} \ 2\\
+\textbf{P26} \ 1\\
+\textbf{P27} \ $X\oplus Z$\\
+\textbf{P28} \ $X\oplus Y$ (XOR)\\
+\textbf{P29} \ $XY$ (AND)\\
+\textbf{P30} \ $X+Y$\\
+\textbf{P31} \ Yes\\
+\textbf{P32} \ No\\
+\textbf{P33} \ $A=1$ gives $\n B$\\
+\textbf{P34} \ 3\\
+\textbf{P35} \ 6\\
+\textbf{P36} \ 6\\
+\textbf{P37} \ 01\\
+\textbf{P38} \ 11\\
+\textbf{P39} \ 101\\
+\textbf{P40} \ $AB+(A+B)Q_n$, i.e. $AB+AQ_n+BQ_n$\\
+\textbf{P41} \ $\n A\,\n B\,Q_n+A\n B+AB\,\n{Q_n}$ (minimal: $\n B Q_n+A\,\n{Q_n}$)\\
+\textbf{P42} \ $A\oplus Q_n$\\
+\textbf{P43} \ No, so None of these\\
+\textbf{P44} \ 6\\
+\textbf{P45} \ 7\\
+\textbf{P46} \ 111\\
+\textbf{P47} \ 11\\
+\textbf{P48} \ 6\\
+\textbf{P49} \ 0001\\
+\textbf{P50} \ 1101\\
+\textbf{P51} \ 1011\\
+\textbf{P52} \ 0000\\
+\textbf{P53} \ 4\\
+\textbf{P54} \ 14\\
+\textbf{P55} \ 5\\
+\textbf{P56} \ 8\\
+\textbf{P57} \ 22\\
+\textbf{P58} \ 1010\\
+\textbf{P59} \ 000\\
+\textbf{P60} \ 01001\\
+\textbf{P61} \ 1010\\
+\textbf{P62} \ 0\\
+\textbf{P63} \ 1\\
+\textbf{P64} \ 0\\
+\textbf{P65} \ 0\\
+\textbf{P66} \ 10101\\
+\textbf{P67} \ 01010\\
+\textbf{P68} \ 00100\\
+\textbf{P69} \ 0x2DE8\\
+\textbf{P70} \ 0x2D26\\
+\textbf{P71} \ 0x2DF1\\
+\textbf{P72} \ 0x2C73\\
+\textbf{P73} \ $R_{3}$\\
+\textbf{P74} \ 0x2E0F\\
+\textbf{P75} \ 25\\
+\textbf{P76} \ 11\\
+\textbf{P77} \ 32\\
+\textbf{P78} \ 16\\
+\textbf{P79} \ 64\\
+\textbf{P80} \ 0x06\\
+\textbf{P81} \ 0xA0\\
+\textbf{P82} \ 0x1A\\
+\textbf{P83} \ 0x41\\
+\textbf{P84} \ Y $\to$ Z\\
+\textbf{P85} \ 512\\
+\textbf{P86} \ 176\\
+\textbf{P87} \ 2048\\
+\textbf{P88} \ 7\\
+\textbf{P89} \ 0.4375\\
+\textbf{P90} \ 7\\
+\textbf{P91} \ 10000101\\
+\textbf{P92} \ 0.5\\
+\textbf{P93} \ 2, 3, 6, 7, 12, 14\\
+\textbf{P94} \ 2\\
+\textbf{P95} \ 33\\
+\textbf{P96} \ 160\\
+\textbf{P97} \ 0100100\\
+\textbf{P98} \ 1011\\
+\textbf{P99} \ 31.25\\
+\textbf{P100} \ 66.67\\
+\textbf{P101} \ Yes: two negatives give 01000001\\
+\textbf{P102} \ 0xEFFF\\
+\textbf{P103} \ 0x0E31\\
+\textbf{P104} \ 3
+\end{multicols}
+
+\end{document}

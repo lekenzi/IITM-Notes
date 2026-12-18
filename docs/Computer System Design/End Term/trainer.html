@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSD End-Term Trainer</title>
+<meta name="claude:search" content="An exam trainer for an IITM BS Computer System Design end-term. It generates unlimited fresh versions of every past-paper question type, with circuit drawings and worked solutions, runs timed 50-mark mock papers in three real formats, and quizzes concept MCQs across all twelve weeks. It also has a formula sheet and an error log. Looks like a circuit test bench: white panels, black type, green wires, blue accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f2ee,#12151a);--panel:light-dark(#fff,#1b1f26);--ink:light-dark(#10131a,#eceff4);--mute:light-dark(#575c66,#9ba3b0);--line:light-dark(#d5d8d2,#2d333d);--acc:light-dark(#0a4fe0,#6d9bff);--onacc:light-dark(#fff,#0c1220);--ok:light-dark(#12753a,#56cf83);--bad:light-dark(#bf2530,#ff7a7f);--soft:light-dark(#f5f6f3,#242a33);--wire:light-dark(#0d8a30,#5fd47c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}pre{overflow-x:auto;background:var(--soft);padding:10px 12px;border-radius:6px;font-size:14px}code{overflow-wrap:anywhere}.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.g:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.read{display:flex;gap:28px;flex-wrap:wrap}.read div{text-align:right}.read b{display:block;font:500 clamp(26px,3.4vw,38px)/1 "JetBrains Mono",monospace}.read b.o{color:var(--acc)}.read span{font-size:13px;color:var(--mute)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 0;border-bottom:1px solid var(--line)}
+nav a{padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+</style>
+<header class="wrap">
+ <div class="top"><div><h1>Computer System Design end-term trainer</h1><div style="color:var(--mute);margin-top:6px">Every past-paper question type with fresh circuits and numbers. Drive every gauge to “mastered”.</div></div>
+ <div class="read"><div><b id="dleft">–</b><span>days to 10 Jan</span></div><div><b class="o" id="mpct">0%</b><span>types mastered</span></div><div><b id="acc">–</b><span>accuracy</span></div></div></div>
+ <nav id="nav"><a href="#drill">Drill numericals</a><a href="#mock">Mock paper</a><a href="#concepts">Concept MCQs</a><a href="#formulas">Formula sheet</a><a href="#log">Error log</a></nav>
+</header>
+<style>
+.view{display:none;padding:22px 0 60px}.view.on{display:block}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:22px}
+.g{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;min-height:44px}
+.g.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.g .n{font-size:14px;font-weight:500;line-height:1.3}.g .s{font-size:13px;color:var(--mute)}
+.g .bar{grid-column:1/-1;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}.g .bar i{display:block;height:100%;background:var(--ink)}.g.m .bar i{background:var(--ok)}
+.pyq{font-size:13px;font-weight:700;color:var(--acc);margin-left:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,30px)}
+.qmeta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.q{font-size:18px;line-height:1.55;max-width:74ch}
+.fig{margin:12px 0 4px;overflow-x:auto}.fig svg{display:block;height:auto;min-width:min(300px,100%);font-family:Figtree,sans-serif;font-weight:500}
+.tt{border-collapse:collapse;margin:12px 0;font:15px/1.3 "JetBrains Mono",monospace}.tt th,.tt td{border:1px solid var(--ink);padding:4px 10px;text-align:center;font-weight:500}
+.ans{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.ans input:not([type=checkbox]){min-height:44px;width:min(260px,100%);padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;font-family:"JetBrains Mono",monospace}
+.res{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;display:none;max-width:80ch}.res.on{display:block}
+.verdict{font-weight:700;font-size:18px}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.steps{margin:10px 0;padding-left:20px}.steps li{margin:4px 0;overflow-wrap:anywhere}
+.trap{padding:10px 14px;background:var(--soft);border:1px solid var(--line);border-radius:8px;font-size:15px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.tt th,.tt td{padding:4px 6px;font-size:13px}.bench{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap">
+<section class="view" id="v-drill">
+ <div class="legend"><button class="btn acc" id="smart">Drill my weakest</button><button class="btn" id="shuffle">Random type</button><label style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="pyqonly"> past-paper types only</label><span><b class="pyq" style="margin:0">PYQ</b> = in past papers · mastered = 3 right in a row · X′ means X with a bar</span></div>
+ <div class="card" id="dcard" style="margin-bottom:22px"></div>
+ <div class="bench" id="bench"></div>
+</section>
+<style>
+.mq{border-top:1px solid var(--line);padding:18px 0}.mq:first-child{border-top:0}
+.mq .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.opts{display:grid;gap:6px;margin-top:10px;max-width:74ch}.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;min-height:44px}.opt .fig{margin:0}.opt>span{flex:1}
+.opt.pick{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.opt.right{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}.opt.wrong{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.opt b{font-family:"JetBrains Mono",monospace}
+.sticky{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.timer{font:500 28px/1 "JetBrains Mono",monospace}.timer.low{color:var(--bad)}
+.score{font:700 clamp(40px,7vw,64px)/1 "JetBrains Mono",monospace;color:var(--acc)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;font-weight:700}.tag.ok{background:var(--ok);color:var(--panel)}.tag.bad{background:var(--bad);color:var(--panel)}
+</style>
+<section class="view" id="v-mock">
+ <div class="card" id="mockstart">
+  <div class="q"><b>Mock paper in the real format</b>: 20 questions, 50 marks. Five 1-mark True/False, then fifteen 3-mark questions, with new circuits and numbers every time.</div>
+  <div class="ans" style="align-items:center"><label>Format <select id="fmtsel" class="btn" style="max-width:100%"><option value="new">Sep 2026 / Aug 2025 (most likely)</option><option value="dec">Dec 2025 (the odd one)</option><option value="old">2023 – 2024</option></select></label><label>Time limit <select id="mins" class="btn"><option value="40">40 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="insure"> + 8 insurance questions on topics not yet examined</label>
+  <button class="btn acc" id="startmock">Start mock</button></div>
+  <div id="history" style="margin-top:16px;color:var(--mute);font-size:14px"></div>
+ </div>
+ <div id="mockpaper"></div>
+</section>
+<section class="view" id="v-concepts">
+ <div class="legend"><label>Week <select id="wk" class="btn" style="max-width:100%"></select></label><label style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="exonly"> past-paper questions only</label><button class="btn" id="cnext">Next question</button><span id="cstat"></span></div>
+ <div class="card" id="ccard"></div>
+</section>
+<style>
+.fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.fs .card{padding:18px}.fs h2{margin:0 0 8px;font-size:18px}.fs table{border-collapse:collapse;width:100%;font-size:15px}.fs td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}.fs td:first-child{color:var(--mute);width:42%}.fs td.mono{font-size:14px}
+</style>
+<section class="view" id="v-formulas"><div class="fs" id="fs"></div></section>
+<section class="view" id="v-log"><div class="legend"><span id="logn"></span><button class="btn" id="clearlog">Clear log</button><button class="btn" id="resetall">Reset all progress</button></div><div class="card" id="logbox"></div></section>
+</main>
+<script>
+// ===== helpers =====
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rd=(x,d=2)=>Math.round(x*10**d)/10**d;
+const fmt=x=>Number.isInteger(x)?String(x):String(+x.toPrecision(6));
+const bin=(n,w)=>(((n%2**w)+2**w)%2**w).toString(2).padStart(w,'0');
+const hx=(n,w)=>'0x'+n.toString(16).toUpperCase().padStart(w,'0');
+const N=x=>1-x,XN=(a,b)=>N(a^b);
+const clog=x=>Math.ceil(Math.log2(x)-1e-9);
+const rng=n=>[...Array(n).keys()];
+const G2={AND:(a,b)=>a&b,OR:(a,b)=>a|b,NAND:(a,b)=>N(a&b),NOR:(a,b)=>N(a|b),XOR:(a,b)=>a^b,XNOR:XN};
+const tbl=(f,n)=>rng(2**n).map(i=>f(...bin(i,n).split('').map(Number)));
+const ones=t=>t.map((v,i)=>v?i:-1).filter(i=>i>=0);
+const sig=(ms,n)=>rng(2**n).map(i=>+ms.includes(i));
+
+// ===== pure solvers (unit-tested against every past-paper key) =====
+const S={
+ ffs:clog, moore:(n,y)=>n*2**(y/2), ones:(b)=>b.split('').map(c=>c==='1'?'0':'1').join(''),
+ sub:(a,b,w=8)=>bin(a-b,w), mod:(m,s,p,up=true)=>bin((((s+(up?p:-p))%m)+m)%m,4),
+ ibits:(r,o,k)=>clog(o)+k*clog(r),
+ bus:on=>{const o=['MR','MW','Xi','Xo','Yi','Yo','Zi','Zo'];return hx(on.reduce((s,x)=>s+2**(7-o.indexOf(x)),0),2);},
+ mov:(f,d,r)=>{const a=bin(d,5).split(''),b=bin(r,5).split('');return hx(parseInt(f.replace(/ /g,'').replace(/[dr]/g,c=>c==='d'?a.shift():b.shift()),2),4);},
+ jk:(j,k,q)=>(j&N(q))|(N(k)&q),
+ run:(f,s,n)=>{const o=[];for(let i=0;i<n;i++){s=f(...s);o.push(s);}return o;},
+ orbit:(f,s)=>{const o=[];while(!o.includes(s.join(''))){o.push(s.join(''));s=f(...s);}return o;},
+ john:n=>2*n, johnff:n=>clog(2*n),
+ latch:(t,we,d)=>{if(Math.floor(t/we)%2===0)return N(Math.floor(t/d)%2);const f=Math.floor(t/we)*we;return N(Math.floor((f-1e-9)/d)%2);},
+ muxdelay:n=>1+clog(n+1)+clog(2**n), decdelay:n=>1+clog(n),
+ enc:(l3,l2,l1)=>''+(l3|l2)+(l3|(N(l2)&l1)),
+ mem:(loc,w)=>loc*w,
+ base:(sd,pd,r1,r2)=>rng(40).filter(b=>b>Math.max(...(sd+pd).split('').map(Number))&&parseB(sd,b)===r1+r2&&parseB(pd,b)===r1*r2),
+ prob:t=>t.reduce((a,b)=>a+b,0)/t.length,
+ complete:f=>{let s=new Set(['0011','0101','0000','1111']);for(;;){const m=new Set(s);for(const x of s)for(const y of s)m.add([0,1,2,3].map(i=>f(+x[i],+y[i])).join(''));if(m.size===s.size)return m.has('1110');s=m;}},
+ gates:(t,n,g,lim=6)=>{const sz=2**n,full=2**sz-1,col=rng(n).map(i=>rng(sz).reduce((s,k)=>s+((k>>(n-1-i))&1)*2**k,0)),goal=t.reduce((s,b,k)=>s+b*2**k,0);
+  const op={NAND:(a,b)=>full&~(a&b),NOR:(a,b)=>full&~(a|b),XNOR:(a,b)=>full&~(a^b)}[g];const base=g==='MUX'?[...col,0,full]:col;if(base.includes(goal))return 0;
+  const next=s=>{const o=new Set();if(g==='MUX'){for(const x of s)for(const a of s)for(const b of s)o.add((x&b)|(~x&full&a));}else for(let i=0;i<s.length;i++)for(let j=0;j<=i;j++)o.add(op(s[i],s[j]));for(const x of s)o.delete(x);return o;};
+  const dfs=(s,l)=>{const o=next(s);if(o.has(goal))return true;if(l===1)return false;for(const x of o)if(dfs([...s,x],l-1))return true;return false;};
+  for(let k=1;k<=lim;k++)if(dfs(base,k))return k;return null;},
+ pick:(rows,opts)=>{const w=tbl((a,b,q)=>rows[2*a+b](q),3).join('');return Object.keys(opts).filter(k=>tbl(opts[k],3).join('')===w).join('')||'E';},
+ timing:(x1,x2,g)=>x1.map((v,i)=>G2[g](v,x2[i])).join(''),
+};
+const parseB=(s,b)=>s.split('').reduce((a,c)=>a*b+ +c,0);
+// exact two-level minimiser (n ≤ 4)
+function minSOP(t,vars){const n=vars.length,on=ones(t);if(!on.length)return{s:'0',n:0,terms:[]};if(on.length===2**n)return{s:'1',n:1,terms:['1']};
+ let pats=[''];for(let i=0;i<n;i++)pats=pats.flatMap(p=>[p+'0',p+'1',p+'-']);
+ const cov=p=>rng(2**n).filter(i=>{const b=bin(i,n);return [...p].every((c,k)=>c==='-'||c===b[k]);});
+ let pi=pats.map(p=>({p,c:cov(p)})).filter(x=>x.c.every(i=>t[i]));pi=pi.filter(x=>!pi.some(y=>y!==x&&y.c.length>x.c.length&&x.c.every(i=>y.c.includes(i))));
+ pi.sort((a,b)=>b.c.length-a.c.length);let best=null;
+ const go=(left,ch)=>{if(!left.length){const l=ch.reduce((s,x)=>s+[...x.p].filter(c=>c!=='-').length,0);if(!best||ch.length<best.ch.length||(ch.length===best.ch.length&&l<best.l))best={ch,l};return;}if(best&&ch.length>=best.ch.length)return;for(const x of pi)if(x.c.includes(left[0]))go(left.filter(i=>!x.c.includes(i)),[...ch,x]);};go(on,[]);
+ const term=p=>[...p].map((c,k)=>c==='-'?'':vars[k]+(c==='0'?'′':'')).join('');const terms=best.ch.map(x=>term(x.p));
+ return{s:terms.join(' + '),n:terms.length,terms,lits:best.l};}
+
+// ===== figures (inline SVG in the style of the exam’s CircuitVerse drawings) =====
+const F={
+ w:(...p)=>`<polyline points="${p.map(a=>a.join(',')).join(' ')}" fill="none" stroke="var(--wire)" stroke-width="2.2"/>`,
+ dot:(x,y)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="var(--wire)"/>`,
+ t:(x,y,s,a='middle',z=14)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" fill="currentColor">${s}</text>`,
+ box:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--panel)" stroke="currentColor" stroke-width="2.4"/>`,
+ k:(x,y,v)=>F.box(x-9,y-10,18,20)+F.t(x,y+5,v),
+ svg:(w,h,s)=>`<div class="fig"><svg viewBox="0 0 ${w} ${h}" style="width:min(100%,${w}px)" role="img" aria-label="circuit diagram">${s}</svg></div>`,
+ gate(g,x,y,flip){ // 46 wide, 36 high; inputs at y+10,y+26; output at y+18
+  const base=g.replace(/^N(?=AND)|^N(?=OR)|^XN/,m=>m==='XN'?'X':'');const inv=['NAND','NOR','XNOR'].includes(g);
+  const pth={AND:'M4 0H20A18 18 0 0 1 20 36H4Z',OR:'M2 0H14Q32 2 38 18Q32 34 14 36H2Q12 18 2 0Z',XOR:'M6 0H16Q32 2 38 18Q32 34 16 36H6Q16 18 6 0Z'}[base];
+  const s=`<path d="${pth}" fill="var(--panel)" stroke="currentColor" stroke-width="2.4"/>${base==='XOR'?'<path d="M0 0Q10 18 0 36" fill="none" stroke="currentColor" stroke-width="2.4"/>':''}${inv?'<circle cx="42" cy="18" r="4" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>':''}`;
+  const lead=`<path d="M-2 10H7M-2 26H7M${inv?46:38} 18H48" stroke="var(--wire)" stroke-width="2.2"/>`;
+  return `<g transform="translate(${flip?x+46:x} ${y})${flip?' scale(-1 1)':''}">${lead}${s}</g>`;},
+ dff(x,y,n){return F.box(x,y,56,62)+`<path d="M${x} ${y+38}l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="2"/>`+F.t(x-5,y+9,'D'+n,'end',12)+F.t(x+62,y+10,'Q'+n,'start',12)+F.t(x+62,y+60,'Q'+n+'′','start',12);},
+ // chain: D1 from last FF (Q or Q′) or from its own Q′; one gate before FF number gp; second gate input: const or tap of the top wire
+ chain({n,top,self,gp,g,c,src,init}){const y=70,X=i=>70+(i-1)*165,q=s=>s?y+45:y+16;let s='';
+  const L=X(n);s+=F.w([L+56,q(top)],[L+92,q(top)],[L+92,26],[self?X(gp)-72:38,26]);if(!self)s+=F.w([38,26],[38,y+16],[70,y+16]);
+  else s+=F.w([X(1)+56,y+45],[X(1)+68,y+45],[X(1)+68,y+78],[48,y+78],[48,y+16],[70,y+16]);
+  for(let i=2;i<=n;i++){const a=X(i-1)+56,b=X(i),inv=src[i-2];
+   if(i!==gp){s+=inv?F.w([a,y+45],[a+50,y+45],[a+50,y+16],[b,y+16]):F.w([a,y+16],[b,y+16]);continue;}
+   const gx=a+46,gy=y-2;s+=F.gate(g,gx,gy);s+=F.w([gx+48,y+16],[b,y+16]);
+   const low=c==='tap'||inv;s+=F.w([a,q(inv)],[a+24,q(inv)],[a+24,low?y+24:y+8],[gx-2,low?y+24:y+8]);
+   if(c==='tap')s+=F.w([X(i)-72,26],[X(i)-72,y+8],[gx-2,y+8])+F.dot(X(i)-72,26);
+   else if(low)s+=F.w([gx-12,y-14],[gx-12,y+8],[gx-2,y+8])+F.k(gx-12,y-22,c);else s+=F.w([gx-10,y+52],[gx-10,y+24],[gx-2,y+24])+F.k(gx-10,y+60,c);}
+  const by=y+100;for(let i=1;i<=n;i++)s+=F.w([X(i)-14,by],[X(i)-14,y+45],[X(i),y+45])+(i<n?F.dot(X(i)-14,by):'');s+=F.w([24,by],[X(n)-14,by])+F.t(22,by+5,'CLK','end',12).replace('x="22"','x="26"').replace('text-anchor="end"','text-anchor="start"').replace(`y="${by+5}"`,`y="${by+18}"`);
+  for(let i=1;i<=n;i++)s+=F.dff(X(i),y,i)+F.t(X(i)+28,y+36,init[i-1],'middle',20);
+  return F.svg(X(n)+104,by+26,s);},
+ jk1(g,k){const x=190,y=90;let s=F.gate(g,180,18,true);
+  s+=F.w([246,y+16],[262,y+16],[262,44],[228,44])+F.dot(262,y+16)+F.w([262,y+16],[320,y+16])+F.w([246,y+74],[290,y+74],[290,28],[228,28]);
+  s+=F.w([178,36],[130,36],[130,y+16],[190,y+16]);
+  if(k==='inv')s+=F.dot(130,y+16)+F.w([130,y+16],[130,y+24])+`<path d="M120 ${y+24}h20l-10 15z" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><circle cx="130" cy="${y+42}" r="3" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>`+F.w([130,y+45],[130,y+50],[190,y+50]);
+  else if(k==='same')s+=F.dot(130,y+16)+F.w([130,y+16],[130,y+50],[190,y+50]);
+  else s+=F.k(120,y+50,k)+F.w([130,y+50],[190,y+50]);
+  s+=F.w([100,y+74],[190,y+74])+F.t(96,y+79,'CLK','end',12)+F.box(190,y,56,90)+`<path d="M190 ${y+67}l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="2"/>`+F.t(200,y+21,'J','start',13)+F.t(202,y+55,'K','start',13)+F.t(240,y+21,'Q','end',13)+F.t(242,y+79,'Q′','end',13)+F.t(326,y+21,'Y','start',14);
+  return F.svg(345,190,s);},
+ jkbox(x,y,i){return F.box(x,y,60,90)+`<path d="M${x} ${y+67}l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="2"/>`+F.t(x+8,y+21,'J'+i,'start',12)+F.t(x+8,y+55,'K'+i,'start',12)+F.t(x+55,y+21,'Q'+i,'end',12)+F.t(x+56,y+79,'Q'+i+'′','end',12);},
+ jk2(a,b){const y=46,x1=90,x2=260;let s='';const std=(p)=>p.join()==="Q,Q′"||p.join()==="Q′,Q";
+  if(std(a)&&std(b)){const jq=a[0]==='Q';s+=F.w([320,y+16],[400,y+16])+F.dot(360,y+16)+F.w([360,y+16],[360,16],[58,16],[58,jq?y+16:y+50],[90,jq?y+16:y+50]);
+   s+=F.w([320,y+74],[376,y+74],[376,y+128],[34,y+128],[34,jq?y+50:y+16],[90,jq?y+50:y+16]);
+   const d=b[0]==='Q';s+=d?F.w([150,y+16],[260,y+16])+F.w([150,y+74],[214,y+74],[214,y+50],[260,y+50]):F.w([150,y+16],[184,y+16],[184,y+50],[260,y+50])+F.w([150,y+74],[214,y+74],[214,y+16],[260,y+16]);}
+  else{const st=(x,yy,v)=>v==='1'||v==='0'?F.k(x-38,yy,v)+F.w([x-29,yy],[x,yy]):F.w([x-30,yy],[x,yy])+F.t(x-33,yy+4,v,'end',13);const nm=(v,i)=>v[0]==='Q'?'Q'+i+(v[1]||''):v;
+   s+=st(90,y+16,nm(a[0],2))+st(90,y+50,nm(a[1],2))+st(260,y+16,nm(b[0],1))+st(260,y+50,nm(b[1],1))+F.w([320,y+16],[400,y+16]);}
+  s+=F.w([66,y+108],[66,y+74],[90,y+74])+F.w([44,y+108],[236,y+108],[236,y+74],[260,y+74])+F.dot(66,y+108)+F.t(40,y+102,'CLK','start',11)+F.jkbox(90,y,1)+F.jkbox(260,y,2)+F.t(406,y+21,'Y = Q2','start',13);
+  return F.svg(465,186,s);},
+ mux(inp,sel){let s='';const y=i=>44+i*32,top=v=>y(Math.max(0,inp.indexOf(v)));s+=F.w([40,170],[70,170],...(inp.includes('X')?[[70,top('X')]]:[]));s+=F.t(34,175,'X','end');
+  const useN=inp.includes('X′');if(useN)s+=F.dot(70,170)+F.w([70,170],[86,170])+`<path d="M86 162v16l14 -8z" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><circle cx="103" cy="170" r="3" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>`+F.w([106,170],[122,170],[122,top('X′')]);
+  inp.forEach((v,i)=>{const yy=y(i);if(v==='X')s+=F.dot(70,yy)+F.w([70,yy],[180,yy]);else if(v==='X′')s+=F.dot(122,yy)+F.w([122,yy],[180,yy]);else s+=F.k(152,yy,v)+F.w([161,yy],[180,yy]);s+='';});
+  s+=F.box(180,22,96,150);inp.forEach((v,i)=>{s+=F.t(187,y(i)+5,'I'+i,'start',12);});s+=F.t(238,40,'4×1 MUX','middle',12)+F.t(206,166,'S1','middle',11)+F.t(246,166,'S0','middle',11)+F.w([206,172],[206,194])+F.w([246,172],[246,194])+F.t(206,208,sel[0])+F.t(246,208,sel[1])+F.w([276,92],[320,92])+F.t(328,97,'F','start');
+  return F.svg(345,214,s);},
+ tree(g1,a,g2,b,g3){let s='';const lab=(x,yy,v)=>F.w([x,yy],[x+26,yy])+F.t(x-4,yy+5,v,'end');
+  s+=lab(50,30,a[0])+lab(50,46,a[1])+F.gate(g1,78,20)+lab(50,90,b[0])+lab(50,106,b[1])+F.gate(g2,78,80)+F.w([126,38],[160,38],[160,62],[186,62])+F.w([126,98],[160,98],[160,78],[186,78])+F.gate(g3,188,52)+F.w([236,70],[262,70])+F.t(268,75,'f','start');
+  return F.svg(290,126,s);},
+ gt(bub){let s=F.t(24,35,'x')+F.t(24,75,'y')+F.t(24,115,'z')+F.t(24,155,'w');
+  s+=F.w([34,30],[90,30])+(bub?`<path d="M90 21v18l16 -9z" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><circle cx="110" cy="30" r="3.4" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>`+F.w([114,30],[150,30],[150,52],[170,52]):F.w([90,30],[150,30],[150,52],[170,52]));
+  s+=F.w([34,70],[90,70],[90,72],[96,72])+F.w([34,110],[70,110],[70,88],[96,88])+F.gate('AND',98,62)+F.w([146,80],[170,80])+F.dot(70,110)+F.w([70,110],[70,134],[110,134])+F.w([34,150],[110,150]);
+  s+=F.box(170,42,56,48)+F.t(198,72,'GT2')+F.box(110,122,56,40)+F.t(138,147,'GT1')+F.w([226,66],[244,66],[244,92],[258,92])+F.w([166,142],[244,142],[244,108],[258,108])+F.gate('AND',260,82)+F.w([308,100],[330,100])+F.t(337,105,'f','start');
+  return F.svg(355,172,s);},
+ waves(rows,u=34){ // rows: [label, values per half-unit]
+  const n=rows[0][1].length;let s='';for(let i=0;i<=n;i++)s+=`<path d="M${44+i*u} 4V${rows.length*34+4}" stroke="currentColor" stroke-opacity=".16" stroke-dasharray="2 3"/>`;
+  rows.forEach(([l,v],r)=>{const b=r*34+28,hi=v=>b-18*v;let p=[];v.forEach((q,i)=>{p.push([44+i*u,hi(q)],[44+(i+1)*u,hi(q)]);});s+=F.t(36,b-4,l,'end',12)+F.w(...p);});
+  return F.svg(44+n*u+6,rows.length*34+8,s);},
+ dlogic(){let s=F.w([250,40],[300,40],[300,12],[60,12],[60,40],[84,40])+F.t(40,61,'A','end')+F.w([46,56],[84,56])+F.t(40,79,'B','end')+F.w([46,74],[84,74])+F.w([154,56],[194,56],[194,40],[200,40]);
+  s+=`<rect x="84" y="28" width="70" height="56" rx="8" fill="var(--panel)" stroke="currentColor" stroke-width="2.4"/>`+F.t(119,61,'Logic')+F.box(200,24,56,74)+F.t(208,45,'D','start',12)+F.t(250,45,'Q','end',12)+F.t(251,88,'Q′','end',12)+`<path d="M200 76l9 7l-9 7" fill="none" stroke="currentColor" stroke-width="2"/>`+F.w([174,83],[200,83])+F.t(197,101,'CLK','end',12)+F.w([256,83],[290,83]);return F.svg(310,108,s);},
+};
+const table=(h,rows)=>`<table class="tt"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const sup=x=>`<sup>${x}</sup>`;
+
+// ===== templates =====
+// kind: num | bin (exact bit string) | hex | list | mcq | msq
+const T=[];const add=t=>T.push(Object.assign({kind:'num',marks:3},t));
+const TF=(c)=>({opts:['True','False'],ans:c?0:1,fixed:true});
+function mcq(right,wrong,none){ // none: true → correct answer is “None of these”
+ const w=[...new Set(wrong)].filter(x=>x!==right);const o=none?shuf(w).slice(0,4):shuf([right,...shuf(w).slice(0,3)]);return{opts:[...o,'None of these'],ans:none?o.length:o.indexOf(right),fixed:true};}
+
+/* ---------- 1-mark True/False ---------- */
+add({id:'onesc',name:'One’s complement T/F',topic:'Number representation',week:11,marks:1,pyq:true,kind:'mcq',gen(){
+ const a=bin(R(1,14),4),c=S.ones(a),tr=Math.random()<.45;let s=c;if(!tr){s=c.split('');const i=R(0,3);s[i]=s[i]==='1'?'0':'1';s=Math.random()<.35?bin(16-parseInt(a,2),4):s.join('');if(s===c)s=bin(parseInt(c,2)^5,4);}
+ return{q:`In a 4-bit system, the one’s complement of the binary number <b>${a}</b> is <b>${s}</b>.`,...TF(s===c),steps:[`Flip every bit: ${a} → ${c}`,`The statement says ${s}: <b>${s===c?'True':'False'}</b>`],trap:`Two’s complement would be ${bin(16-parseInt(a,2),4)} (flip, then +1). One’s complement only flips.`};}});
+add({id:'ffstates',name:'Flip-flops needed for N states T/F',topic:'Sequential logic',week:9,marks:1,pyq:true,kind:'mcq',gen(){
+ const k=R(3,7),n=P([2**k,2**k+1,2**k-1,2**k,2**k+1]),f=P([k,k,k-1,k+1]),ok=2**f>=n;
+ return{q:`In a system with <b>${n}</b> unique states, <b>${f}</b> flip-flops are sufficient to represent all states.`,...TF(ok),steps:[`${f} flip-flops store at most 2${sup(f)} = ${2**f} states`,`${2**f} ${ok?'≥':'<'} ${n} → <b>${ok?'True':'False'}</b>`],trap:'2ⁿ must be ≥ N. Exactly 64 states needs 6, not 5 (the Apr 2024 key for this is wrong). 65 needs 7.'};}});
+add({id:'moore',name:'Moore’s law T/F',topic:'Building blocks',week:1,marks:1,pyq:true,kind:'mcq',gen(){
+ const y=P([2,4,6,7,8,8,10,12]),r=2*2**(y/2),c=P([r,r,r*2,r/2]),s=Number.isInteger(c)?c:32,ok=Math.abs(s-r)<.01;
+ return{q:`According to Moore’s law, if a computer system has 2 million transistors today, then it will have approximately <b>${s} million</b> transistors in <b>${y} years</b>.`,...TF(ok),steps:[`Doubles every 2 years → ${y}/2 = ${y/2} doublings`,`2 × 2${sup(y/2)} = ${fmt(rd(r,2))} million → <b>${ok?'True':'False'}</b>`],trap:'Number of doublings = years ÷ 2. The transistor COUNT doubles, not the transistor size.'};}});
+add({id:'factff',name:'Flip-flop behaviour T/F',topic:'Flip-flops',week:7,marks:1,pyq:true,kind:'mcq',gen(){
+ if(Math.random()<.5){const j=R(0,1),k=R(0,1),act={'00':'holds its state','01':'resets to 0','10':'sets to 1','11':'toggles its state'},c=act[''+j+k],s=Math.random()<.5?c:P(Object.values(act));
+  return{q:`In a master–slave J-K flip-flop, when <b>J = ${j}</b> and <b>K = ${k}</b>, the flip-flop <b>${s}</b> at the clock edge.`,...TF(s===c),steps:['00 hold · 01 reset · 10 set · 11 toggle',`J=${j}, K=${k} → ${c}`],trap:'J = jump to 1, K = kill to 0, both = toggle, neither = hold.'};}
+ const d=R(0,1),q=R(0,1),e=P(['low to high','low to high','high to low']),old=R(0,1),r=e==='low to high'?d:old;
+ return{q:`In a <b>positive-edge-triggered</b> D flip-flop currently holding Q = ${old}, D is <b>${d}</b> and the clock goes from <b>${e}</b>. After this, Q = <b>${q}</b>.`,...TF(r===q),steps:[e==='low to high'?`Rising edge → Q copies D = ${d}`:`Falling edge: a positive-edge flip-flop ignores it, Q stays ${old}`,`Q = ${r} → <b>${r===q?'True':'False'}</b>`],trap:'Check which edge the question uses before copying D.'};}});
+
+/* ---------- combinational ---------- */
+add({id:'atop',name:'Identify the operator @',topic:'Boolean algebra',week:2,pyq:true,kind:'mcq',gen(){
+ const ops={'X + Y':G2.OR,'X · Y':G2.AND,'X ⊕ Y':G2.XOR,'X ⊙ Y':G2.XNOR},extra={'(X + Y)′':G2.NOR,'(X · Y)′':G2.NAND};const none=Math.random()<.2,k=none?P(Object.keys(extra)):P(Object.keys(ops)),f=ops[k]||extra[k];
+ const un=g=>{const s=''+g(0)+g(1);return{'00':'0','11':'1','01':'X','10':'X′'}[s];};
+ const p=[un(x=>f(x,x)),un(x=>f(x,N(x))),un(x=>f(x,1)),un(x=>f(x,0))];
+ return{q:`Consider the Boolean operator @ with the following properties:<br>X@X = <b>${p[0]}</b>, X@X′ = <b>${p[1]}</b>, X@1 = <b>${p[2]}</b>, X@0 = <b>${p[3]}</b>. Then X @ Y equals`,...mcq(none?'':k,Object.keys(ops).filter(x=>x!==k),none),
+ steps:['Build the truth table of X@Y from the last two facts: Y=0 column = X@0, Y=1 column = X@1.',`X=0,Y=0 → ${f(0,0)}; X=0,Y=1 → ${f(0,1)}; X=1,Y=0 → ${f(1,0)}; X=1,Y=1 → ${f(1,1)}`,`That is <b>${k}</b>`],trap:'X@1 and X@0 alone fix the whole table. Use X@X and X@X′ only as a check.'};}});
+add({id:'muxfn',name:'Read a 4×1 MUX circuit',topic:'Multiplexers',week:4,pyq:true,kind:'mcq',gen(){
+ const sets=[['X','X','X′','X′'],['X′','X′','X','X'],['X','X′','X','X′'],['X′','X','X′','X'],['0','0','X','X'],['X','X','1','1'],['1','1','X′','X′'],['X′','X′','0','0'],['0','X','0','X'],['X','1','X','1'],['X′','0','X′','0']];
+ const inp=P(sets),ev={'0':()=>0,'1':()=>1,'X':x=>x,'X′':N},t=tbl((x,y,z)=>ev[inp[2*y+z]](x),3).join('');
+ const c={};for(const [a,b,i,j] of [['X','Y',0,1],['X','Z',0,2],['Y','Z',1,2]])for(const g of Object.keys(G2))c[`Two-input ${g} gate with ${a} and ${b} as input`]=tbl((...v)=>G2[g](v[i],v[j]),3).join('');
+ const right=Object.keys(c).find(k=>c[k]===t);const near=Object.keys(c).filter(k=>k!==right);
+ return{q:`Consider the circuit below (select lines S1 = Y, S0 = Z). The circuit can be represented by:${F.mux(inp,['Y','Z'])}`,...mcq(right,shuf(near).slice(0,6),false),
+ steps:[`S1S0 = YZ picks the input: 00→${inp[0]}, 01→${inp[1]}, 10→${inp[2]}, 11→${inp[3]}`,`F over XYZ = 000…111: ${t}`,`F depends on only two variables: <b>${right}</b>`],trap:'Check which select line is S1. If I0 = I1 and I2 = I3, Z does not matter and F is a function of X and Y.'};}});
+const lits=(vs)=>vs.map(v=>v+(R(0,1)?'′':''));
+function litFn(ls,vars,op){return tbl((...v)=>{const x=ls.map(l=>{const q=v[vars.indexOf(l[0])];return l[1]?N(q):q;});return op==='AND'?+x.every(Boolean):+x.some(Boolean);},vars.length);}
+const listOf=(t,pi)=>pi?`∏(${rng(t.length).filter(i=>!t[i]).join(', ')})`:`Σ(${ones(t).join(', ')})`;
+add({id:'muxcount',name:'Minimum number of multiplexers',topic:'Multiplexers',week:4,pyq:true,gen(){
+ const v=Math.random();
+ if(v<.25){const n=P([4,6,8]),k=2**n,tot=(()=>{let s=0,x=k;while(x>1){x=Math.ceil(x/4);s+=x;}return s;})();return P([()=>({q:`How many 4:1 multiplexers are needed to build one <b>${k}:1</b> multiplexer (no other gates)?`,ans:tot,steps:[`Divide by 4 each level: ${(()=>{let o=[],x=k;while(x>1){x/=4;o.push(x);}return o.join(' + ');})()} = <b>${tot}</b>`],trap:'Add every level, including the last single MUX.'}),()=>({q:`How many 2:1 multiplexers are needed to build one <b>${2**(n/2+1)}:1</b> multiplexer?`,ans:2**(n/2+1)-1,steps:[`A 2ⁿ:1 tree needs 2ⁿ − 1 = <b>${2**(n/2+1)-1}</b>`],trap:'Every 2:1 MUX removes exactly one candidate input, so N inputs need N − 1.'}),()=>{const m=shuf(rng(8)).slice(0,4).sort();return{q:`What is the minimum number of <b>4:1</b> multiplexers required to implement F(X,Y,Z) = Σ(${m.join(', ')})? Assume X, Y, Z and their complements are available.`,ans:1,steps:['Put X, Y on the two select lines.','Each data input is then a function of Z only: 0, 1, Z or Z′, all free.','<b>1</b>'],trap:'With complements free, ANY 3-variable function fits one 4:1 MUX. Do not even look at the minterms.'};}])();}
+ if(v<.5){const g=P(['XOR','XNOR']),s={XOR:'A ⊕ B (A XOR B)',XNOR:'A ⊙ B (A XNOR B)'}[g];return{q:`We want to implement <b>${s}</b> using 2:1 multiplexers only (A and B available, complements not). What is the minimum number of 2:1 multiplexers required?`,ans:S.gates(tbl(G2[g],2),2,'MUX'),steps:['Select on A: one data input is B, the other is B′.','B′ is not free: it costs one MUX (S = B, I0 = 1, I1 = 0).','Total <b>2</b>'],trap:'If B′ were given for free the answer would be 1. The exam keys use 2.'};}
+ let t,a;do{const vs=['X','Y','Z'],k=R(2,3),op=P(['AND','OR']);t=Math.random()<.25?tbl((x,y,z)=>XN(x,z),3):litFn(lits(shuf(vs).slice(0,k)),vs,op);a=S.gates(t,3,'MUX',3);}while(a===null);
+ const pi=ones(t).length>4,m=minSOP(t,['X','Y','Z']);return{q:`What is the minimum number of <b>2:1</b> multiplexers required to implement F(X,Y,Z) = <b>${listOf(t,pi)}</b>? Only X, Y, Z, 0 and 1 are available.`,ans:a,steps:[pi?`∏ lists the zeros, so F = Σ(${ones(t).join(', ')})`:'Minimise first.',`F = ${m.s}`,'A 2:1 MUX gives F = S′·I0 + S·I1. Select on a variable; a cofactor that is 0, 1 or a plain variable is free, anything else costs more MUXes.',`Exhaustive search: <b>${a}</b>`],trap:'∏ lists where F is 0. Complements are not free with 2:1 MUXes: each lone inverter costs one MUX.'};}});
+add({id:'gatecount',name:'Minimum gates from Σ / ∏',topic:'Universal gates',week:3,pyq:true,gen(){
+ const n=P([3,4,4]),vs=['W','X','Y','Z'].slice(4-n);let t,g,a;
+ do{g=P(['NOR','NOR','NAND','NAND','XNOR']);if(g==='XNOR'){const[i,j]=shuf(rng(n)).slice(0,2);const inv=Math.random()<.3;t=tbl((...v)=>inv?v[i]^v[j]:XN(v[i],v[j]),n);}
+  else if(Math.random()<.25&&n===4){g='NAND';const sw=R(0,1);t=tbl((a,b,c,d)=>sw?N(a&b)&(c|d):(a|b)&N(c&d),4);}
+  else t=litFn(lits(shuf(vs).slice(0,2)),vs,P(['AND','OR']));a=S.gates(t,n,g,4);}while(!a);
+ const m=minSOP(t,vs),pi=ones(t).length>2**(n-1);
+ return{q:`What is the minimum number of <b>2-input ${g}</b> gates required to implement F(${vs.join(',')}) = <b>${listOf(t,pi)}</b>?`,ans:a,steps:[`Minimise: F = ${m.s}`,g==='NOR'?'NOR(a,b) = a′b′. An AND of literals is one NOR; each literal that enters un-complemented needs an inverter first.':g==='NAND'?'NAND(a,b) = a′ + b′. An OR of literals is one NAND; AND–OR becomes NAND–NAND. Share common factors.':'XNOR(a,b) = ab + a′b′. An XOR needs one more XNOR with 0 or a repeated input trick.',`Exhaustive search with plain inputs only: <b>${a}</b>`],trap:'Inverters count as gates. Every past key agrees with “plain inputs only”.'};}});
+add({id:'comp',name:'1-bit comparator from NAND / NOR',topic:'Comparators',week:4,pyq:true,gen(){
+ const c=P([['A = B',XN],['A ≠ B',G2.XOR],['A = B',XN],['A ≠ B',G2.XOR],['A > B',(a,b)=>a&N(b)],['A < B',(a,b)=>N(a)&b],['A ≥ B',(a,b)=>a|N(b)],['A ≤ B',(a,b)=>N(a)|b]]),g=P(['NAND','NOR']),t=tbl(c[1],2),a=S.gates(t,2,g);
+ const ex={'A = B':'XNOR','A ≠ B':'XOR','A > B':'AB′','A < B':'A′B','A ≥ B':'A + B′','A ≤ B':'A′ + B'}[c[0]];
+ return{q:`A 1-bit comparator takes two input bits A and B and outputs <b>1 if ${c[0]}</b>, and 0 otherwise. What is the minimum number of 2-input <b>${g}</b> gates needed to design it?`,ans:a,steps:[`“${c[0]}” is the function ${ex}`,'XOR: 4 NAND / 5 NOR. XNOR: 5 NAND / 4 NOR.','AB′: 3 NAND / 2 NOR. A + B′: 2 NAND / 3 NOR.',`Here: <b>${a}</b>`],trap:'Equal = XNOR, not equal = XOR. The “native” pairs (XOR–NAND, XNOR–NOR) cost 4, the crossed pairs cost 5.'};}});
+add({id:'delay',name:'Worst-case gate delay',topic:'Timing',week:3,pyq:true,gen(){
+ const v=Math.random(),d=P([1,1,1,2,3]);const pre=`Given that NOT and <b>2-input</b> AND/OR gates have delays of <b>${d} ns</b>, what is the maximum delay (ns) of a `;
+ if(v<.5){const n=P([1,1,2,3]),l=S.muxdelay(n);return{q:pre+`<b>${2**n}×1 multiplexer</b>?`,ans:l*d,steps:[`NOT for the select lines: 1 level`,`AND of ${n} select(s) + 1 data = ${n+1} signals: ${clog(n+1)} level(s) of 2-input AND`,`OR of ${2**n} terms: ${n} level(s)`,`${l} levels × ${d} = <b>${l*d} ns</b>`],trap:'2×1 MUX = NOT + AND + OR = 3 levels. Wider gates must be split into trees of 2-input gates.'};}
+ const n=P([2,3,4]),l=S.decdelay(n);return{q:pre+`<b>${n}×${2**n} decoder</b>?`,ans:l*d,steps:['NOT: 1 level',`Each output ANDs ${n} literals: ⌈log₂ ${n}⌉ = ${clog(n)} level(s) of 2-input AND`,`${l} × ${d} = <b>${l*d} ns</b>`],trap:'For 3×8 the site key says 2, which assumes a 3-input AND with 1 ns delay. With the 2-input gates the question gives you it is 3.'};}});
+const TC=[['exactly two of the four inputs are 0',(a,b,c,d)=>+(a+b+c+d===2),4],['exactly two of the four inputs are 1',(a,b,c,d)=>+(a+b+c+d===2),4],['exactly one of the four inputs is 1',(a,b,c,d)=>+(a+b+c+d===1),4],['exactly three of the four inputs are 1',(a,b,c,d)=>+(a+b+c+d===3),4],['A is equal to B and C is equal to D',(a,b,c,d)=>+(a===b&&c===d),4],['A ≠ B and C = D',(a,b,c,d)=>+(a!==b&&c===d),4],['A is equal to B or C is equal to D',(a,b,c,d)=>+(a===b||c===d),4],['an odd number of the four inputs are 1',(a,b,c,d)=>a^b^c^d,4],['at least three of the four inputs are 1',(a,b,c,d)=>+(a+b+c+d>=3),4],['B is equal to logic zero',(a,b,c)=>N(b),3],['A and C are both logic one',(a,b,c)=>a&c,3],['a majority of the three inputs are 1',(a,b,c)=>+(a+b+c>=2),3],['A is not equal to C',(a,b,c)=>a^c,3],['the 4-bit number ABCD is greater than 10',(a,b,c,d)=>+(8*a+4*b+2*c+d>10),4],['the 4-bit number ABCD is a multiple of 3 (0 counts)',(a,b,c,d)=>+((8*a+4*b+2*c+d)%3===0),4]];
+add({id:'terms',name:'Count minterms / maxterms',topic:'SOP & POS',week:3,pyq:true,gen(){
+ const[w,f,n]=P(TC),t=tbl(f,n),pos=Math.random()<.5,on=ones(t).length,a=pos?2**n-on:on,inv=t.map(N),m=pos?minSOP(inv,['A','B','C','D'].slice(0,n)).n:minSOP(t,['A','B','C','D'].slice(0,n)).n;
+ return{q:`A circuit has ${n===4?'four':'three'} inputs (${['A','B','C','D'].slice(0,n).join(', ')}) and one output Y. Y is logic one if <b>${w}</b>; otherwise Y is logic zero. How many <b>${pos?'maxterms are present in the POS':'minterms are present in the SOP'}</b> expression for Y?`,ans:a,steps:[`${2**n} rows in the truth table; Y = 1 on ${on} of them (rows ${ones(t).join(', ')||'none'})`,pos?`Maxterms = rows where Y = 0 = ${2**n} − ${on} = <b>${a}</b>`:`Minterms = rows where Y = 1 = <b>${a}</b>`,`For comparison, after K-map minimisation the ${pos?'POS has '+m+' sum':'SOP has '+m+' product'} term(s).`],trap:m===a?'Minterms count the 1s, maxterms count the 0s. They always add to 2ⁿ.':`Canonical count (${a}) ≠ minimised count (${m}). “Minterm / maxterm” means the canonical count. Only the Sep 2026 Session 1 key used the minimised POS (8 instead of 10).`};}});
+add({id:'univ',name:'Which functions are universal?',topic:'Universal gates',week:3,pyq:true,kind:'msq',gen(){
+ const all={'Y = A + B':G2.OR,'Y = AB':G2.AND,'Y = A ⊕ B':G2.XOR,'Y = A ⊙ B':XN,'Y = A′ + B':(a,b)=>N(a)|b,'Y = A + B′':(a,b)=>a|N(b),'Y = AB′':(a,b)=>a&N(b),'Y = A′B':(a,b)=>N(a)&b,'Y = (A + B)′':G2.NOR,'Y = (AB)′':G2.NAND};let k;do{k=shuf(Object.keys(all)).slice(0,4);}while(!k.some(x=>S.complete(all[x])));
+ return{q:'Which of the following Boolean functions can be used as a universal gate? The Boolean inputs 0 and 1 are available. <b>Select all that apply.</b>',opts:k,fixed:true,ans:k.map((x,i)=>S.complete(all[x])?i:-1).filter(i=>i>=0),steps:['Universal = you can build NOT and one of AND/OR.',...k.map(x=>`${x}: ${S.complete(all[x])?'<b>yes</b>':'no'} ${/⊕|⊙/.test(x)?'(only XOR-type functions, never AND)':/= A \+ B$|= AB$/.test(x)?'(cannot make NOT)':'(a constant turns it into NOT, then AND/OR follows)'}`)],trap:'AND, OR: no inversion. XOR, XNOR: inversion but no AND. Anything with ONE complemented input (A′+B, AB′) becomes universal once 0/1 are allowed.'};}});
+add({id:'ttable',name:'Expression → truth table',topic:'SOP & POS',week:2,pyq:true,kind:'mcq',gen(){
+ const vs=['x','y','z'];const term=()=>{const l=shuf([0,1,2]).slice(0,R(2,3)).sort();return l.map(i=>({i,n:R(0,1)}));};const ts=[term(),term(),term()];const bar=Math.random()<.3;
+ const f=(...v)=>+ts.some((t,k)=>{if(bar&&k===0)return!t.every(l=>v[l.i]);return t.every(l=>l.n?!v[l.i]:v[l.i]);});const t=tbl(f,3).join('');if(ones([...t].map(Number)).length%8===0)return this.gen();
+ const s=ts.map((t,k)=>bar&&k===0?`(${t.map(l=>vs[l.i]).join('')})′`:t.map(l=>vs[l.i]+(l.n?'′':'')).join('')).join(' + ');
+ const mut=()=>{const a=[...t];for(let k=R(1,2);k>0;k--){const i=R(0,7);a[i]=a[i]==='1'?'0':'1';}return a.join('');};const w=new Set();while(w.size<5){const m=mut();if(m!==t)w.add(m);}
+ return{q:`Choose the correct truth-table output column for F(x,y,z) = <b>${s}</b>. The column is read from xyz = 000 down to 111.`,...mcq(t,[...w],Math.random()<.2),steps:[...ts.map((q,k)=>{const r=rng(8).filter(i=>{const v=bin(i,3).split('').map(Number);return bar&&k===0?!q.every(l=>v[l.i]):q.every(l=>l.n?!v[l.i]:v[l.i]);});return `${s.split(' + ')[k]} = 1 on rows ${r.join(', ')}`;}),`Union → <b>${t}</b>`],trap:'(xyz)′ is NOT x′y′z′. One bar across a product is a NAND and is 1 on almost every row. Dec 2025 Q13 prints exactly this and its key ignores it.'};}});
+add({id:'gt',name:'Find the missing gates GT1, GT2',topic:'Circuit analysis',week:2,pyq:true,kind:'mcq',gen(){
+ const gs=['AND','OR','NAND','NOR'];const bub=Math.random()<.7,fn=(g1,g2)=>tbl((x,y,z,w)=>G2[g2](bub?N(x):x,y&z)&G2[g1](z,w),4);const none=Math.random()<.2;let g1,g2,t,m;do{g1=P(gs);g2=P(gs);t=fn(g1,g2);m=minSOP(t,['x','y','z','w']);}while(m.n<1||m.n>3||m.s==='1');
+ const all=gs.flatMap(a=>gs.map(b=>[a,b])),w=all.filter(([a,b])=>fn(a,b).join('')!==t.join('')).map(([a,b])=>`${a}, ${b}`);
+ return{q:`The circuit must produce <b>f = ${m.s}</b>. The gates GT1 and GT2 (in that order) should be:${F.gt(bub)}`,...mcq(`${g1}, ${g2}`,w,none),steps:[`From the figure: f = GT2(${bub?'x′':'x'}, yz) · GT1(z, w)`,'Test each option on a row or two where f is known, and cross it out as soon as one row fails.',`Only GT1 = ${g1}, GT2 = ${g2} reproduces f on all 16 rows${none?', and it is not listed':''}.`],trap:'Do not guess from the look of the formula. Pick rows with f = 1 and f = 0 and test. In Dec 2025 Q7 no listed pair works.'};}});
+add({id:'prob',name:'Probability that the output is 1',topic:'Circuit analysis',week:2,pyq:true,gen(){
+ const gs=['AND','OR','NAND','NOR','XOR'];const L=['x','x′','y','y′','z','z′','w','w′'];let a,b,g1,g2,g3,t;do{a=shuf(L).slice(0,2);b=shuf(L).slice(0,2);g1=P(gs);g2=P(gs);g3=P(['AND','OR','XOR']);const ev=(l,v)=>{const q=v['xyzw'.indexOf(l[0])];return l[1]?N(q):q;};t=tbl((...v)=>G2[g3](G2[g1](ev(a[0],v),ev(a[1],v)),G2[g2](ev(b[0],v),ev(b[1],v))),4);}while(a[0][0]===a[1][0]||b[0][0]===b[1][0]||S.prob(t)%1===0);
+ const m=minSOP(t,['x','y','z','w']);return{q:`The inputs x, y, z, w are independent and uniformly random. What is the probability that f = 1? (decimal)${F.tree(g1,a,g2,b,g3)}`,ans:S.prob(t),steps:[`f = ${m.s}`,`f = 1 on ${ones(t).length} of 16 equally likely rows`,`P = ${ones(t).length}/16 = <b>${fmt(S.prob(t))}</b>`],trap:'Simplify first. In Aug 2025 Q9 the whole circuit collapses to f = y, so P = 0.5 (the site key “5” is a typo).'};}});
+add({id:'base',name:'Find the number base',topic:'Number representation',week:1,pyq:true,gen(){
+ let b,r1,r2,s,p,ok;do{b=R(5,12);r1=R(2,b-1);r2=R(2,b-1);s=(r1+r2).toString(b);p=(r1*r2).toString(b);ok=r1<r2&&/^\d+$/.test(s+p)&&s.length>1&&S.base(s,p,r1,r2).length===1;}while(!ok);
+ return{q:`The solutions of the quadratic equation <b>x² − (${s})<sub>b</sub> x + (${p})<sub>b</sub> = 0</b> are x = ${r1} and x = ${r2}. What is the base b of the numbers?`,ans:b,steps:[`Sum of roots = ${r1} + ${r2} = ${r1+r2} = (${s})<sub>b</sub>`,`(${s})<sub>b</sub> = ${s[0]}·b + ${s[1]} → b = <b>${b}</b>`,`Check the product: (${p})<sub>${b}</sub> = ${r1*r2} = ${r1}×${r2} ✓`],trap:'Expand the digits in base b: (11)_b = b + 1, not eleven. Use the sum, then verify with the product.'};}});
+add({id:'enc',name:'Priority encoder output',topic:'Encoders',week:4,pyq:true,kind:'bin',gen(){
+ if(Math.random()<.7){const v=R(1,15),[a,b,c,d]=bin(v,4).split('').map(Number),k=a?3:b?2:c?1:0;return{q:`A 4-to-2 priority encoder has inputs L3, L2, L1, L0, where L3 has the highest priority and L0 the lowest. Y1 = L3 + L2 and Y0 = L3 + L2′L1. What is the output (Y1, Y0) when (L3, L2, L1, L0) = <b>(${a}, ${b}, ${c}, ${d})</b>? Enter two bits.`,ans:S.enc(a,b,c),steps:[`Highest active input is L${k} → its index in binary is ${bin(k,2)}`,`Check: Y1 = ${a}+${b} = ${a|b}; Y0 = ${a} + ${N(b)}·${c} = ${a|(N(b)&c)} → <b>${S.enc(a,b,c)}</b>`],trap:'Only the highest-priority 1 matters. Ignore every 1 to its right.'};}
+ const v=R(1,255),s=bin(v,8),k=7-s.indexOf('1');return{q:`An 8-to-3 priority encoder (L7 highest priority) receives L7…L0 = <b>${s}</b>. What is the 3-bit output?`,ans:bin(k,3),steps:[`Leftmost 1 is L${k}`,`${k} = <b>${bin(k,3)}</b>`],trap:'Count positions from 7 down to 0, not from 1.'};}});
+
+/* ---------- sequential ---------- */
+const ROWV=[['0',()=>0],['1',()=>1],['Q<sub>n</sub>',q=>q],['Q<sub>n</sub>′',N]];
+add({id:'dlogic',name:'D flip-flop: find the Logic block',topic:'FSM design',week:9,pyq:true,kind:'mcq',gen(){
+ let r,t;do{r=rng(4).map(()=>P(ROWV));t=tbl((a,b,q)=>r[2*a+b][1](q),3);}while(new Set(r.map(x=>x[0])).size<2||ones(t).length%8===0);
+ const V=['A','B','Qₙ'],m=minSOP(t,V),chain={'A ⊕ B ⊕ Qₙ':tbl((a,b,q)=>a^b^q,3),'(A ⊕ B) ⊙ Qₙ':tbl((a,b,q)=>XN(a^b,q),3),'A + B + Qₙ':tbl((a,b,q)=>a|b|q,3)};
+ const nm=Object.keys(chain).find(k=>chain[k].join('')===t.join(''));const right=nm||m.s;const w=Object.keys(chain).filter(k=>k!==nm);while(w.length<6){const r2=r.slice();r2[R(0,3)]=P(ROWV);const t2=tbl((a,b,q)=>r2[2*a+b][1](q),3);const s=minSOP(t2,V).s;if(t2.join('')!==t.join('')&&!w.includes(s)&&s.length>1)w.push(s);}
+ return{q:`The given truth table has to be realised with a D flip-flop as shown. What is the equation for <b>Logic</b> in terms of A, B, Q<sub>n</sub>?${table(['A','B','Q<sub>n+1</sub>'],r.map((x,i)=>[i>>1,i&1,x[0]]))}${F.dlogic()}`,...mcq(right,w,Math.random()<.35),steps:['D flip-flop: Q<sub>n+1</sub> = D, so Logic = the Q<sub>n+1</sub> column.',`Row by row: ${r.map((x,i)=>x[0]==='0'?'':[`A′B′`,`A′B`,`AB′`,`AB`][i]+(x[0]==='1'?'':'·'+x[0])).filter(Boolean).join(' + ')}`,`Simplified: <b>${m.s}</b>${nm?` = ${nm}`:''}`],trap:'Test each option on all 4 rows instead of doing algebra. “None of these” has been correct in 5 of 8 papers. Also: A ⊙ B ⊙ Q = A ⊕ B ⊕ Q.'};}});
+function randChain(){for(;;){const n=P([2,3,3]),self=n===2&&Math.random()<.3,top=R(0,1),gp=self?2:n===2?2:P([2,3]),g=P(['XOR','XNOR','XOR','XNOR','NAND','NOR','AND','OR']),c=Math.random()<.45||self?'tap':R(0,1),src=rng(n-1).map(()=>+(Math.random()<.3));if(c!=='tap'&&!/X/.test(g))continue;
+  const f=(...q)=>{const L=top?N(q[n-1]):q[n-1],o=[self?N(q[0]):L];for(let i=2;i<=n;i++){const s=src[i-2]?N(q[i-2]):q[i-2];o.push(i===gp?G2[g](s,c==='tap'?L:c):s);}return o;};
+  const init=rng(n).map(()=>Math.random()<.65?0:1);const nm=(i,v)=>`Q${i}${v?'′':''}`;
+  const eq=[`D1 = ${self?'Q1′':nm(n,top)}`,...rng(n-1).map(k=>{const i=k+2,s=nm(i-1,src[k]);return `D${i} = ${i===gp?`${g}(${s}, ${c==='tap'?nm(n,top):c})`:s}`;})];
+  return{n,f,init,eq,g,fig:F.chain({n,top,self,gp,g,c,src,init})};}}
+const art=g=>(/^[AOX]/.test(g)?'one ':'one ')+g;
+add({id:'states',name:'D flip-flop circuit: number of states',topic:'Sequential logic',week:9,pyq:true,gen(){
+ const c=randChain(),o=S.orbit(c.f,c.init);return{q:`Consider the circuit of ${c.n===2?'two':'three'} D flip-flops and ${art(c.g)} gate. The initial states are ${c.init.map((v,i)=>`Q${i+1} = ${v}`).join(', ')}. What is the number of possible states for the circuit?${c.fig}`,ans:o.length,steps:[`Wiring: ${c.eq.join(', ')}`,`From ${o[0]}: ${[...o,c.f(...o[o.length-1].split('').map(Number)).join('')].join(' → ')}`,`Distinct states visited = <b>${o.length}</b>`],trap:'All flip-flops update together from the OLD values. Check whether a wire leaves the top pin (Q) or the bottom pin (Q′). Count the starting state too.'};}});
+add({id:'after',name:'D flip-flop circuit: state after n clocks',topic:'Sequential logic',week:9,pyq:true,kind:'bin',gen(){
+ const c=randChain(),k=R(3,7),r=S.run(c.f,c.init,k).map(x=>x.join(''));return{q:`The circuit has ${c.n===2?'two':'three'} D flip-flops and ${art(c.g)} gate. Initially ${c.init.map((v,i)=>`Q${i+1} = ${v}`).join(', ')}. What is (${rng(c.n).map(i=>'Q'+(i+1)).join(', ')}) after <b>${k}</b> clock pulses? Write it like ${'0'.repeat(c.n)}.${c.fig}`,ans:r[k-1],steps:[`Wiring: ${c.eq.join(', ')}`,`${c.init.join('')} → ${r.join(' → ')}`,`After pulse ${k}: <b>${r[k-1]}</b>`],trap:'Row 0 is the initial state. “After 4 pulses” is the 4th NEW state. If the states loop, reduce n modulo the loop length.'};}});
+add({id:'mod',name:'Mod-N counter after k pulses',topic:'Counters',week:8,pyq:true,kind:'bin',gen(){
+ const m=R(5,16),up=Math.random()<.6,s=Math.random()<.3?0:R(0,m-1),p=R(m+1,60),a=S.mod(m,s,p,up);return{q:`Consider a <b>mod-${m} ${up?'up':'down'}</b> counter with an initial state of <b>${bin(s,4)}</b>. What will be the state of the counter after <b>${p}</b> clock pulses? (4 bits)`,ans:a,steps:[`Initial state = ${s}; the counter uses states 0…${m-1}`,up?`(${s} + ${p}) mod ${m} = ${s+p} mod ${m} = ${(s+p)%m}`:`${p} mod ${m} = ${p%m} steps down; ${s} − ${p%m} = ${s-p%m}${s-p%m<0?` → add ${m} = ${s-p%m+m}`:''}`,`In binary: <b>${a}</b>`],trap:'A down counter at 0 wraps to N − 1, not to 15. Both Dec 2023 down-counter keys are wrong: 1 step below 0 in mod-14 is 13 (1101).'};}});
+add({id:'john',name:'Johnson / ring counters',topic:'Counters',week:8,pyq:true,gen(){
+ const n=R(3,14);return P([()=>({q:`Consider a <b>${n}-bit Johnson counter</b>. What is the total number of unique states it can cycle through?`,ans:2*n,steps:[`Johnson (twisted ring): 2n = <b>${2*n}</b>`],trap:'Ring counter: n states. Johnson: 2n. Binary: 2ⁿ.'}),()=>({q:`Consider a <b>${n}-bit Johnson counter</b>. What is the total number of unique states it can cycle through?`,ans:2*n,steps:[`2n = <b>${2*n}</b>`],trap:'Not 2ⁿ.'}),()=>({q:`What is the <b>minimum</b> number of flip-flops required to construct a <b>${n}-bit Johnson counter</b>, assuming that all the basic gates are available?`,ans:clog(2*n),steps:[`A ${n}-bit Johnson counter has 2n = ${2*n} states`,`“Minimum, with all basic gates available” → encode the states: ⌈log₂ ${2*n}⌉ = <b>${clog(2*n)}</b>`],trap:`The plain construction uses ${n} flip-flops, but both 2024 keys want the encoded minimum ⌈log₂ 2n⌉.`}),()=>({q:`An ${n}-bit <b>ring counter</b> is started with a single 1. How many unique states does it cycle through?`,ans:n,steps:[`The single 1 visits ${n} positions → <b>${n}</b>`],trap:'Ring = n, Johnson = 2n.'}),()=>({q:`How many states are <b>unused</b> in an ${n>8?8:n}-bit Johnson counter?`,ans:2**Math.min(n,8)-2*Math.min(n,8),steps:[`2ⁿ − 2n = ${2**Math.min(n,8)} − ${2*Math.min(n,8)} = <b>${2**Math.min(n,8)-2*Math.min(n,8)}</b>`],trap:'Total patterns minus used states.'})])();}});
+add({id:'jk1',name:'J-K flip-flop + gate: next outputs',topic:'Flip-flops',week:7,pyq:true,kind:'bin',gen(){
+ const g=P(['XOR','XNOR','NAND','NOR','AND','OR']),k=P(['inv','inv','1','0','same']),n=R(3,5);const J=()=>G2[g](0,1),f=q=>{const j=J(),kk=k==='inv'?N(j):k==='same'?j:+k;return[S.jk(j,kk,q)];};const r=S.run(f,[0],n).map(x=>x[0]).join(''),j=J(),kk=k==='inv'?N(j):k==='same'?j:+k;
+ return{q:`Consider the circuit diagram using a J-K flip-flop. Assuming it was initially cleared to 0, state the output Y for the next <b>${n}</b> clock pulses (do not write the initial state).${F.jk1(g,k)}`,ans:r,steps:[`The gate sees Q and Q′, which are always different bits. ${g}(0,1) = ${j}, so J = ${j} constantly`,`K = ${k==='inv'?`J′ = ${kk}`:k==='same'?`J = ${kk}`:kk}`,`J=${j}, K=${kk} → ${['hold','reset','set','toggle'][2*j+kk]} every clock → <b>${r}</b>`],trap:'Q and Q′ into any gate gives a constant: XOR/OR/NAND → 1; XNOR/AND/NOR → 0.'};}});
+add({id:'jk2',name:'Two J-K flip-flops: output Y',topic:'Flip-flops',week:9,pyq:true,kind:'bin',gen(){
+ const std=[['Q','Q′'],['Q′','Q']],oth=[['1','1'],['Q','1'],['Q','Q'],['Q′','Q′'],['Q′','1'],['1','Q']];const s=Math.random()<.6,a=s?P(std):P(oth),b=s?P(std):P([...oth,...std]),ev=(v,q)=>v==='1'?1:v==='Q'?q:N(q),n=R(4,5);
+ const f=(x,y)=>[S.jk(ev(a[0],y),ev(a[1],y),x),S.jk(ev(b[0],x),ev(b[1],x),y)],r=S.run(f,[0,0],n),lab=(v,i)=>v==='1'?'1':'Q'+i+(v[1]||'');
+ return{q:`Two J-K flip-flops are initially cleared to 0. State the output <b>Y = Q2</b> for the next <b>${n}</b> clock pulses.${F.jk2(a,b)}`,ans:r.map(x=>x[1]).join(''),steps:[`J1 = ${lab(a[0],2)}, K1 = ${lab(a[1],2)}; J2 = ${lab(b[0],1)}, K2 = ${lab(b[1],1)}`,`Q1Q2: 00 → ${r.map(x=>x.join('')).join(' → ')}`,`Read Q2 only: <b>${r.map(x=>x[1]).join('')}</b>`],trap:'When J = X and K = X′ the J-K acts as a D flip-flop with D = X. Compute both next states before overwriting either.'};}});
+add({id:'latch',name:'Gated D latch: Q at time t',topic:'Latches',week:7,pyq:true,gen(){
+ let w,d,t;do{w=R(3,8);d=R(3,9);t=R(2*Math.max(w,d),40);}while(w===d||t%d===0||t%w===0||(Math.floor(t/w)%2&&(Math.floor(t/w)*w)%d===0));const a=S.latch(t,w,d),lo=Math.floor(t/w)%2,f=Math.floor(t/w)*w;
+ return{q:`Consider a gated D latch constructed using NAND gates. At 0 ns, D = 1 and the write enable is high. The write enable toggles every <b>${w} ns</b> and D toggles every <b>${d} ns</b>. What is the output Q at <b>${t} ns</b>?`,ans:a,steps:[`WE: ⌊${t}/${w}⌋ = ${Math.floor(t/w)} toggles → ${lo?'odd → LOW (hold)':'even → HIGH (transparent)'}`,lo?`WE last fell at ${f} ns. Just before that D had toggled ⌊${f}/${d}⌋ = ${Math.floor(f/d)} times → D = ${a}`:`Q = D now: ⌊${t}/${d}⌋ = ${Math.floor(t/d)} toggles → D = ${a}`,`Q = <b>${a}</b>`],trap:'If WE is low, the answer is D at the moment WE fell, not D at time t.'};}});
+add({id:'wave',name:'Two D flip-flops + gate: timing diagram',topic:'Flip-flops',week:7,pyq:true,kind:'mcq',gen(){
+ const E=5,g=P(['XNOR','XOR','XNOR','XOR','AND','OR']),at=Math.random()<.35;let a,b,y;do{a=rng(E).map(()=>R(0,1));b=rng(E).map(()=>R(0,1));y=S.timing(a,b,g);}while(new Set(y).size<2||/^(.)\1*$/.test(a.join(''))||/^(.)\1*$/.test(b.join('')));
+ const U=2*E+1,ck=rng(U).map(i=>i%2),sgn=v=>rng(U).map(i=>{const k=at?Math.floor((i-1)/2):Math.floor(i/2);return k<0?0:v[Math.min(k,E-1)];}),y0=G2[g](0,0),wy=s=>rng(U).map(i=>{const k=Math.floor((i-1)/2);return i<1?y0:+s[k];});
+ const comp=[...y].map(c=>1-c).join(''),w=new Set([comp,y0+y.slice(0,-1),y.slice(1)+y[0]]);while(w.size<5){const z=[...y];const i=R(0,E-1);z[i]=1-z[i];w.add(z.join(''));}w.delete(y);const none=Math.random()<.15,m=mcq(y,[...w],none);
+ return{q:`D1 and D2 are positive-edge-triggered D flip-flops (initially 0) sampling x1 and x2; <b>Y = Q1 ${g} Q2</b>. Choose the correct output Y.${at?' Inputs that switch exactly at a rising edge count as already switched.':''}${F.waves([['CLK',ck],['x1',sgn(a)],['x2',sgn(b)]])}`,opts:m.opts.map(o=>o==='None of these'?o:F.waves([['Y',wy(o)]])),html:true,fixed:true,ans:m.ans,steps:['Rising edges are the only moments Y may change.',`x1 at the edges: ${a.join(' ')}; x2: ${b.join(' ')}`,`Y = ${g} edge by edge: <b>${[...y].join(' ')}</b>`],trap:'Cross out every option whose Y changes between rising edges. The Dec 2025 figure has inputs moving right at the edge; its key uses the NEW value.'};}});
+
+/* ---------- ISA / datapath ---------- */
+add({id:'mem',name:'Memory size',topic:'Memory & addressing',week:10,pyq:true,gen(){
+ const w=P([8,16,32]),v=Math.random();
+ if(v<.45){const n=P([32,64,128,256,512]);return{q:`If we implement a simple memory array with <b>${w}-bit addressability</b> and an address space size of <b>${n}</b>, what is the total size of the memory (in <b>bytes</b>)?`,ans:n*w/8,steps:[`${n} locations × ${w} bits = ${n*w} bits`,`÷ 8 = <b>${n*w/8} bytes</b>`],trap:'Address space size = number of locations. Addressability = bits per location.'};}
+ if(v<.75){const n=R(8,15)*2;return{q:`If we implement a simple memory array with <b>${w}-bit addressability</b> and address space size of <b>${n} bits</b>, then what would be the total size of the memory (in <b>bits</b>)?`,ans:n*w,alts:[2**n*w],steps:[`Three past keys (Apr 24 ×2, Dec 24) multiply directly: ${n} × ${w} = <b>${n*w}</b>`,`Strictly, a ${n}-bit address gives 2${sup(n)} locations = 2${sup(n+Math.log2(w))} bits. The trainer accepts both; write the key’s version in the exam.`],trap:'“Address space size of 20 bits” was keyed 160 = 20 × 8 every time it appeared.'};}
+ const k=R(8,16);return{q:`A memory has <b>${k} address lines</b> and ${w}-bit addressability. Total size in <b>bytes</b>?`,ans:2**k*w/8,steps:[`2${sup(k)} = ${2**k} locations`,`× ${w}/8 bytes = <b>${2**k*w/8}</b>`],trap:'“Address lines” (not “address space size”) means 2ᵏ locations.'};}});
+add({id:'bus',name:'Common-bus control word',topic:'CPU datapath',week:12,pyq:true,kind:'hex',gen(){
+ const r=P([['X','Y','Z'],['X','Y','Z'],['A','B','C']]),K='XYZ',v=Math.random();let on,tx;const i=R(0,2),o=shuf(rng(3).filter(x=>x!==i));
+ if(v<.6){on=[K[i]+'o',K[o[0]]+'i'];tx=`perform a register transfer from register <b>${r[i]}</b> to register <b>${r[o[0]]}</b>`;}
+ else if(v<.72){on=[K[i]+'o',K[o[0]]+'i',K[o[1]]+'i'];tx=`perform a register transfer from register <b>${r[i]}</b> to registers <b>${r[o[0]]} and ${r[o[1]]}</b>`;}
+ else if(v<.88){on=['MR',K[i]+'i'];tx=`perform a <b>memory read</b> and write the contents into register <b>${r[i]}</b>`;}
+ else{on=['MW',K[i]+'o'];tx=`store the contents of register <b>${r[i]}</b> into <b>memory</b>`;}
+ const a=S.bus(on),b=bin(parseInt(a,16),8);
+ return{q:`Consider a common bus architecture comprising memory and registers ${r.join(', ')}. The control word format is:<div class="scroll"><table class="tt"><tr><th colspan="2">Memory</th>${r.map(x=>`<th colspan="2">Register ${x}</th>`).join('')}</tr><tr><td>Read</td><td>Write</td>${r.map(()=>'<td>Input</td><td>Output</td>').join('')}</tr></table></div>What is the control word if you intend to ${tx}? (hex, e.g. 0x24)`,ans:a,steps:['Source drives the bus → its Output (or Memory Read) bit = 1','Destination loads from the bus → its Input (or Memory Write) bit = 1',`Bits: ${b.slice(0,4)} ${b.slice(4)} → <b>${a}</b>`],trap:'Input/Output is seen from the REGISTER: the source OUTPUTS, the destination INPUTS. Only one source may drive the bus.'};}});
+add({id:'ibits',name:'Minimum instruction length',topic:'Instruction format',week:10,pyq:true,gen(){
+ const r=P([8,16,32,64,128,256,512]),ops=P([[4,'addition, subtraction, AND and XNOR'],[6,'addition, subtraction, AND, NOT, XOR and XNOR'],[7,'addition, subtraction, AND, NOT, XOR, XNOR and MOV'],[8,'addition, subtraction, multiplication, division, AND, OR, XOR and NOR'],[16,'sixteen arithmetic and logical functions'],[10,'ten arithmetic and logical functions']]),k=P([2,3,3]),a=S.ibits(r,ops[0],k);
+ return{q:`A processor contains <b>${r} registers</b> in its register file. The ALU supports <b>${ops[0]} operations</b>: ${ops[1]}. What is the minimum number of bits required by an instruction to operate on two operands stored in the register file and store the result in <b>${k===3?'a third register':'the register containing the first operand'}</b>?`,ans:a,steps:[`Opcode: ⌈log₂ ${ops[0]}⌉ = ${clog(ops[0])} bits`,`Each register field: log₂ ${r} = ${clog(r)} bits × ${k}`,`${clog(ops[0])} + ${k*clog(r)} = <b>${a}</b>`],trap:'“Separate / third register” → 3 fields. “Register containing the first operand” → 2 fields.'};}});
+add({id:'field',name:'Control word: registers / instructions',topic:'Instruction format',week:10,pyq:true,gen(){
+ const o=R(2,6),r=R(2,6),b=()=>bin(R(0,2**r-1),r),w=Math.random()<.7;return{q:`Consider the control word given below.${table(['Instruction','Reg X','Reg Y','Reg Z'],[[bin(R(1,2**o-1),o),b(),b(),b()]])}What is the maximum number of <b>${w?'registers that can be stored in the register file':'instructions that might be present in the instruction set'}</b>?`,ans:2**(w?r:o),steps:[w?`Each register field has ${r} bits → 2${sup(r)} = <b>${2**r}</b>`:`The instruction field has ${o} bits → 2${sup(o)} = <b>${2**o}</b>`],trap:'Count the bits of the field; ignore the values. “Registers in the instruction file” (their wording) still means the register field.'};}});
+const FM=['0010 11rd drdr rdrd','0010 11dr drdr rdrd','0010 11rd drdr rrdd','0010 11dr drdr rrdd','0010 11rr dddd rrrd','0010 11rd dddd rrrr','0010 11dd dddr rrrr'];
+add({id:'mov',name:'MOV machine code',topic:'Instruction encoding',week:10,pyq:true,kind:'hex',gen(){
+ const d=R(1,31);let r;do r=R(1,31);while(r===d);const f=P(FM),a=S.mov(f,d,r);let i=5,j=5;const lab=f.replace(/[dr]/g,c=>c==='d'?`d<sub>${--i}</sub>`:`r<sub>${--j}</sub>`),B=bin(parseInt(a,16),16).match(/.{4}/g).join(' ');
+ return{q:`We want to execute a data movement instruction that moves the data present in register <b>R${r}</b> to register <b>R${d}</b>.<br>Instruction: <code>MOV Rd, Rr</code> (Rd: destination, Rr: source; 0 ≤ d, r ≤ 31). Instruction format:${table(f.split(' ').map(()=>''),[f.split(' ')]).replace(/<tr>(<th><\/th>)+<\/tr>/,'')}What is the hexadecimal machine code? (e.g. 0x2438)`,ans:a,steps:[`d = ${d} = ${bin(d,5)} (destination), r = ${r} = ${bin(r,5)} (source)`,`Fill left to right, MSB first: ${lab}`,`${B}`,`<b>${a}</b>`],trap:'“From Rr to Rd”: the destination is d. Write d and r as 5 bits, then consume each from its MSB. The site keys for this question are wrong in 5 of 9 papers.'};}});
+add({id:'sub',name:'Two’s-complement subtraction',topic:'ALU arithmetic',week:11,pyq:true,kind:'bin',gen(){
+ const a=R(5,90),b=P([R(5,90),R(60,150)]),x=a-b;if(x<-128||x===0)return this.gen();return{q:`Perform 2’s complement subtraction of two numbers A = <b>${a}</b> and B = <b>${b}</b>. What is A − B in 8-bit binary format? (Don’t use sign-magnitude form.)`,ans:S.sub(a,b),steps:x<0?[`A − B = ${x}`,`${-x} = ${bin(-x,8)}`,`Flip: ${S.ones(bin(-x,8))}, add 1 → <b>${S.sub(a,b)}</b>`,`Shortcut: 256 − ${-x} = ${256+x}`]:[`A − B = +${x}`,`<b>${bin(x,8)}</b> (positive: plain binary, padded to 8 bits)`],trap:x<0?'Write all 8 bits; the first bit must be 1 for a negative result.':'A positive answer needs no flipping. Pad with leading zeros.'};}});
+
+/* ---------- insurance (syllabus, never or barely examined) ---------- */
+add({id:'sigma',name:'Expression → minterm list',topic:'SOP & POS',week:3,kind:'list',gen(){
+ const vs=['A','B','C','D'],ts=rng(R(2,3)).map(()=>lits(shuf(vs).slice(0,R(2,3)).sort())),t=tbl((...v)=>+ts.some(q=>q.every(l=>{const x=v[vs.indexOf(l[0])];return l[1]?!x:x;})),4);
+ return{q:`Write F(A,B,C,D) = <b>${ts.map(x=>x.join('')).join(' + ')}</b> as a list of minterms. Enter the numbers separated by commas.`,ans:ones(t).join(','),steps:[...ts.map(q=>{const p=vs.map(v=>{const l=q.find(x=>x[0]===v);return l?(l[1]?'0':'1'):'–';}).join('');return `${q.join('')} = ${p} → ${rng(16).filter(i=>{const b=bin(i,4);return [...p].every((c,k)=>c==='–'||c===b[k]);}).join(', ')}`;}),`Union: <b>Σ(${ones(t).join(', ')})</b>`],trap:'Missing variables are dashes: k dashes give 2ᵏ minterms.'};}});
+add({id:'kmap',name:'K-map: minimal SOP size',topic:'K-maps',week:5,gen(){
+ const vs=['A','B','C','D'];let t,m;do{const ts=rng(R(2,4)).map(()=>lits(shuf(vs).slice(0,R(1,3))));t=tbl((...v)=>+ts.some(q=>q.every(l=>{const x=v[vs.indexOf(l[0])];return l[1]?!x:x;})),4);m=minSOP(t,vs);}while(ones(t).length>13||m.n<2);
+ const gr=[0,1,3,2];const lit=Math.random()<.4;return{q:`Minimise F(A,B,C,D) = <b>Σ(${ones(t).join(', ')})</b> with a K-map. How many <b>${lit?'literals (total, over all terms)':'product terms'}</b> does the minimal SOP have?${table(['AB\\CD','00','01','11','10'],gr.map(a=>[bin(a,2),...gr.map(b=>t[4*a+b]?'<b>1</b>':'0')]))}`,ans:lit?m.lits:m.n,steps:[`Groups of size 2ᵏ, as large as possible, wrapping allowed`,`F = <b>${m.s}</b>`,`${m.n} product terms, ${m.lits} literals`],trap:'Column order is 00, 01, 11, 10. The four corners form a group of 4.'};}});
+add({id:'adder',name:'Ripple-carry adder delay / full adder',topic:'Adders',week:5,gen(){
+ if(Math.random()<.35){const a=R(0,1),b=R(0,1),c=R(0,1);return{kindO:1,q:`A full adder receives A = ${a}, B = ${b}, C<sub>in</sub> = ${c}. Treat the output pair (C<sub>out</sub>, Sum) as a 2-bit number. What is its decimal value?`,ans:a+b+c,steps:[`Sum = A⊕B⊕Cin = ${a^b^c}, Cout = majority = ${+(a+b+c>1)}`,`2·Cout + Sum = <b>${a+b+c}</b>`],trap:'A full adder just counts how many inputs are 1.'};}
+ const n=P([4,8,16,32]),tc=R(1,5),ts=tc+R(0,4);return{q:`In an <b>${n}-bit ripple-carry adder</b>, each full adder produces its carry-out <b>${tc} ns</b> and its sum <b>${ts} ns</b> after its inputs are ready. What is the worst-case time (ns) for the complete sum?`,ans:(n-1)*tc+ts,steps:[`The carry ripples through the first ${n-1} stages: ${n-1} × ${tc} = ${(n-1)*tc} ns`,`The last stage then makes its sum: + ${ts} ns`,`<b>${(n-1)*tc+ts} ns</b>`],trap:'(n − 1) carries + 1 sum, not n × sum.'};}});
+add({id:'pla',name:'PLA / ROM size',topic:'PLA',week:5,gen(){
+ const n=R(3,8),p=R(4,16),m=R(2,8);if(Math.random()<.4)return{q:`A combinational circuit with <b>${n} inputs</b> and <b>${m} outputs</b> is implemented with a ROM. How many bits must the ROM store?`,ans:2**n*m,steps:[`2${sup(n)} words × ${m} bits = <b>${2**n*m}</b>`],trap:'A ROM stores every row of the truth table; a PLA only the product terms used.'};
+ return{q:`A PLA has <b>${n} inputs</b> (true and complemented lines both available), <b>${p} product terms</b> and <b>${m} outputs</b>. How many programmable connections does it have in total (AND plane + OR plane)?`,ans:p*(2*n+m),steps:[`AND plane: 2 × ${n} × ${p} = ${2*n*p}`,`OR plane: ${p} × ${m} = ${p*m}`,`Total <b>${p*(2*n+m)}</b>`],trap:'Each input gives TWO lines (x and x′) to the AND plane.'};}});
+const SEG=['1111110','0110000','1101101','1111001','0110011','1011011','1011111','1110000','1111111','1111011'];
+add({id:'seg7',name:'7-segment display',topic:'7-segment display',week:6,kind:'bin',gen(){
+ const d=R(0,9),an=Math.random()<.35,s=an?S.ones(SEG[d]):SEG[d];return{q:`A BCD to 7-segment decoder drives a <b>common-${an?'anode':'cathode'}</b> display (segment ON when its signal is <b>${an?'0':'1'}</b>). What is the output abcdefg for the digit <b>${d}</b>? (7 bits, 6 and 9 drawn with their tails)`,ans:s,steps:['a top, b upper right, c lower right, d bottom, e lower left, f upper left, g middle',`Digit ${d} lights ${[...SEG[d]].map((c,i)=>c==='1'?'abcdefg'[i]:'').join('')}`,`abcdefg = <b>${s}</b>`],trap:'Common anode is active-low: invert every bit.'};}});
+add({id:'build',name:'Building big blocks from small ones',topic:'Decoders',week:4,gen(){
+ return P([()=>({q:'How many 2-to-4 decoders with enable are needed to build one <b>4-to-16</b> decoder (no other gates)?',ans:5,steps:['4 decoders make the 16 outputs, 1 more drives their enables','<b>5</b>'],trap:'Do not forget the first-level decoder.'}),()=>{const n=R(2,6);return{q:`How many select lines does a <b>${2**n}:1</b> multiplexer have?`,ans:n,steps:[`log₂ ${2**n} = <b>${n}</b>`],trap:'Select lines, not data inputs.'};},()=>{const n=P([4,8,16]);return{q:`An <b>${n}-bit</b> equality comparator is built from 2-input XNOR gates and 2-input AND gates. How many gates in total?`,ans:2*n-1,steps:[`${n} XNORs (one per bit)`,`${n-1} two-input ANDs to combine them`,`<b>${2*n-1}</b>`],trap:`Combining ${n} signals takes ${n-1} two-input gates.`};},()=>({q:'How many 3-to-8 decoders with enable are needed to build one <b>6-to-64</b> decoder (no other gates)?',ans:9,steps:['8 for the outputs + 1 for the enables = <b>9</b>'],trap:'64/8 = 8, plus the selector.'})])();}});
+add({id:'excite',name:'Counter design with J-K flip-flops',topic:'FSM design',week:9,kind:'mcq',gen(){
+ const s=[0,...shuf([1,2,3])],nx=x=>s[(s.indexOf(x)+1)%4];const w=R(1,2),sh=2-w,ob=w===1?0:1;const oth=x=>(x>>ob)&1,my=x=>(x>>sh)&1;const J=[0,0],K=[0,0];for(let x=0;x<4;x++){const ch=my(x)^my(nx(x));(my(x)?K:J)[oth(x)]=ch;}
+ const nm=v=>({'00':'0','11':'1','01':'Q'+(3-w),'10':`Q${3-w}′`}[v.join('')]),right=`J${w} = ${nm(J)}, K${w} = ${nm(K)}`,all=['0','1','Q'+(3-w),`Q${3-w}′`].flatMap(a=>['0','1','Q'+(3-w),`Q${3-w}′`].map(b=>`J${w} = ${a}, K${w} = ${b}`));
+ return{q:`Design a synchronous counter with J-K flip-flops that counts <b>${[...s,0].map(x=>bin(x,2)).join(' → ')}</b> (state = Q1Q2). What are J${w} and K${w}?`,...mcq(right,all,Math.random()<.15),steps:[`Look only at Q${w}: it goes ${[...s,0].map(my).join(' → ')}`,'From 0: J = “must it change?” (K = X). From 1: K = “must it change?” (J = X).',`J is fixed by the two states with Q${w} = 0, K by the two with Q${w} = 1`,`<b>${right}</b>`],trap:'J only matters when the bit is 0, K only when it is 1. In an MCQ, simulating the options is faster.'};}});
+add({id:'ripple',name:'Ripple counter: frequency & delay',topic:'Counters',week:8,gen(){
+ const n=R(2,6);if(Math.random()<.55){const f=P([16,32,64,128,256,512])*P([1,10]);return{q:`A clock of <b>${f} kHz</b> drives an asynchronous (ripple) counter of <b>${n} T flip-flops</b> (T = 1). What is the output frequency of the last flip-flop, in kHz?`,ans:f/2**n,steps:[`Each flip-flop divides by 2: ${f} / 2${sup(n)} = <b>${fmt(f/2**n)} kHz</b>`],trap:'Divide by 2ⁿ, not by n or 2n.'};}
+ const t=P([5,10,20,25]);return{q:`An <b>${n}-bit ripple counter</b> uses flip-flops with a propagation delay of <b>${t} ns</b>. What is the maximum clock frequency in MHz? (2 decimals)`,ans:1000/(n*t),steps:[`Worst-case ripple = ${n} × ${t} = ${n*t} ns`,`f = 1/${n*t} ns = <b>${fmt(rd(1000/(n*t),2))} MHz</b>`],trap:'In a synchronous counter the flip-flop delay counts once; in a ripple counter it adds up n times.'};}});
+add({id:'shift',name:'Shift register contents',topic:'Registers',week:8,kind:'bin',gen(){
+ let q=bin(R(1,14),4);const q0=q,rt=Math.random()<.6,s=rng(R(2,4)).map(()=>R(0,1)),tr=[];for(const b of s){q=rt?b+q.slice(0,3):q.slice(1)+b;tr.push(q);}
+ return{q:`A 4-bit shift register holds Q3Q2Q1Q0 = <b>${q0}</b>. It shifts <b>${rt?'right (serial input enters at Q3)':'left (serial input enters at Q0)'}</b>. The serial input is ${s.join(', ')} on successive clocks. What does it hold after ${s.length} clocks?`,ans:q,steps:[`${q0} → ${tr.join(' → ')}`,`<b>${q}</b>`],trap:'One bit falls off the far end on every clock.'};}});
+add({id:'setup',name:'Maximum clock frequency',topic:'Timing',week:9,gen(){
+ const a=R(1,5),b=R(3,20),c=R(1,4);return{q:`A synchronous circuit has flip-flop clock-to-Q delay <b>${a} ns</b>, longest combinational path <b>${b} ns</b> and setup time <b>${c} ns</b>. Maximum clock frequency in MHz? (2 decimals)`,ans:1000/(a+b+c),steps:[`T ≥ ${a} + ${b} + ${c} = ${a+b+c} ns`,`f = 1000/${a+b+c} = <b>${fmt(rd(1000/(a+b+c),2))} MHz</b>`],trap:'Hold time does not enter the maximum-frequency formula.'};}});
+add({id:'seq',name:'Sequence detector (FSM)',topic:'FSM design',week:9,gen(){
+ const p=P(['101','110','111','1011','010']),ov=Math.random()<.7;let s=rng(R(10,14)).map(()=>R(0,1)).join('');if(!s.includes(p))s=s.slice(0,4)+p+s.slice(4);let c=0,at=[];for(let i=0;i+p.length<=s.length;i++)if(s.startsWith(p,i)){c++;at.push(i+p.length);if(!ov)i+=p.length-1;}
+ return{q:`A Mealy FSM outputs 1 each time it detects the sequence <b>${p}</b>, <b>${ov?'overlapping allowed':'non-overlapping'}</b>. How many 1s does it output for the input stream <b>${s}</b>?`,ans:c,steps:[`Matches end at positions ${at.join(', ')}`,`<b>${c}</b>`],trap:ov?'With overlap, the tail of one match can start the next.':'Without overlap, restart from scratch after each match.'};}});
+add({id:'flags',name:'ALU addition and flags',topic:'ALU design',week:11,kind:'bin',gen(){
+ const a=R(1,255),b=R(1,255),s=a+b,r=s&255,n=r>>7,z=+(r===0),c=+(s>255),v=+((a>>7)===(b>>7)&&(r>>7)!==(a>>7));return{q:`An 8-bit ALU adds A = <b>${bin(a,8)}</b> and B = <b>${bin(b,8)}</b>. Give the flags as four bits in the order <b>N Z C V</b> (negative, zero, carry, signed overflow).`,ans:`${n}${z}${c}${v}`,steps:[`Sum = ${s} → 8-bit result ${bin(r,8)}`,`N = MSB = ${n}; Z = ${z}; C = carry out of bit 7 = ${c}`,`V: operands’ signs ${a>>7}, ${b>>7}; result sign ${r>>7} → ${v}`,`<b>${n}${z}${c}${v}</b>`],trap:'Overflow only when both operands have the SAME sign and the result’s sign differs. Carry and overflow are independent.'};}});
+add({id:'aluop',name:'ALU logic operation',topic:'ALU design',week:11,kind:'bin',gen(){
+ const a=R(1,255),b=R(1,255),O=[['000','A AND B',a&b],['001','A OR B',a|b],['010','A XOR B',a^b],['011','NOT A',~a&255],['100','A + B',(a+b)&255],['101','A − B',(a-b)&255]],k=P(O);
+ return{q:`An 8-bit ALU uses the select code ${O.map(x=>`${x[0]}: ${x[1]}`).join(', ')}. With A = <b>${bin(a,8)}</b>, B = <b>${bin(b,8)}</b> and select = <b>${k[0]}</b>, what is the 8-bit output?`,ans:bin(k[2],8),steps:[`Select ${k[0]} → ${k[1]}`,`<b>${bin(k[2],8)}</b>`],trap:'Inside, the ALU computes everything and a MUX picks one result. Drop any carry beyond 8 bits.'};}});
+add({id:'ldi',name:'Encode / decode other instructions',topic:'Instruction encoding',week:10,kind:'hex',gen(){
+ if(Math.random()<.5){const d=R(16,31),k=R(1,255);const a=parseInt('1110'+bin(k>>4,4)+bin(d-16,4)+bin(k&15,4),2);return{q:`LDI Rd, K loads an 8-bit constant into Rd (16 ≤ d ≤ 31) with format <b>1110 KKKK dddd KKKK</b>, where dddd = d − 16. What is the machine code of <code>LDI R${d}, ${k}</code>? (hex)`,ans:hx(a,4),steps:[`K = ${k} = ${bin(k,8)}; dddd = ${d} − 16 = ${bin(d-16,4)}`,`1110 ${bin(k>>4,4)} ${bin(d-16,4)} ${bin(k&15,4)} = <b>${hx(a,4)}</b>`],trap:'Only 4 bits for d, so it encodes d − 16.'};}
+ const d=R(0,31),r=R(0,31),o=P([['ADD','0000 11'],['SUB','0001 10'],['AND','0010 00'],['EOR','0010 01'],['OR','0010 10']]),f=o[1]+'rd dddd rrrr',a=S.mov(f,d,r);return{q:`<code>${o[0]} Rd, Rr</code> has format <b>${f}</b>. What is the machine code of <code>${o[0]} R${d}, R${r}</code>? (hex)`,ans:a,steps:[`d = ${bin(d,5)}, r = ${bin(r,5)}`,`r₄ d₄ | d₃d₂d₁d₀ | r₃r₂r₁r₀ → ${bin(parseInt(a,16),16).match(/.{4}/g).join(' ')}`,`<b>${a}</b>`],trap:'The first r in the pattern is r₄ (the MSB), then d₄.'};}});
+add({id:'decode',name:'Decode a MOV instruction',topic:'Instruction encoding',week:10,gen(){
+ const d=R(1,31),r=R(1,31),f=P(FM),a=S.mov(f,d,r),w=R(0,1);return{q:`The machine code <b>${a}</b> is a <code>MOV Rd, Rr</code> with format <b>${f}</b>. What is the number of the <b>${w?'destination':'source'}</b> register?`,ans:w?d:r,steps:[`${a} = ${bin(parseInt(a,16),16).match(/.{4}/g).join(' ')}`,`Collect the d positions: ${bin(d,5)} = ${d}; the r positions: ${bin(r,5)} = ${r}`,`<b>${w?d:r}</b>`],trap:'Destination = d, source = r.'};}});
+add({id:'asm',name:'Trace a short program',topic:'CPU design',week:12,gen(){
+ const r={16:R(1,60),17:R(1,60),18:0},L=[`LDI R16, ${r[16]}`,`LDI R17, ${r[17]}`,'MOV R18, R16'],tr=[];r[18]=r[16];tr.push(`MOV: R18 = ${r[18]}`);const O={ADD:(a,b)=>(a+b)&255,SUB:(a,b)=>(a-b)&255,AND:(a,b)=>a&b,OR:(a,b)=>a|b,EOR:(a,b)=>a^b};for(let i=0;i<3;i++){const o=P(Object.keys(O)),d=i===2?18:P([16,18]),s=P([16,17,18].filter(x=>x!==d));r[d]=O[o](r[d],r[s]);L.push(`${o} R${d}, R${s}`);tr.push(`${o}: R${d} = ${r[d]}`);}
+ return{q:`Registers are 8 bits wide; <code>OP Rd, Rr</code> means Rd ← Rd OP Rr. What is in <b>R18</b> (decimal, unsigned) after this program?<pre>${L.join('\n')}</pre>`,ans:r[18],steps:[...tr,`R18 = <b>${r[18]}</b>`],trap:'The first register is both an operand and the destination. Results wrap modulo 256. EOR = XOR.'};}});
+add({id:'cpi',name:'CPU time and CPI',topic:'CPU design',week:12,gen(){
+ const c=[R(1,2),R(2,4),R(3,6)],m=P([[50,30,20],[40,40,20],[60,20,20],[50,25,25]]),cpi=m.reduce((s,x,i)=>s+x*c[i],0)/100,I=P([1,2,5,10]),f=P([1,2,4]);const w=Math.random()<.5;return{q:`A program executes <b>${I} million</b> instructions on a <b>${f} GHz</b> processor: ${m[0]}% ALU (CPI ${c[0]}), ${m[1]}% load/store (CPI ${c[1]}), ${m[2]}% branch (CPI ${c[2]}). What is the ${w?'<b>average CPI</b>':'<b>CPU time in ms</b>'}?`,ans:w?cpi:I*cpi/f,steps:[`CPI = ${m.map((x,i)=>`${x/100}×${c[i]}`).join(' + ')} = ${fmt(cpi)}`,`Time = IC × CPI / f = ${I}×10⁶ × ${fmt(cpi)} / ${f}×10⁹ = ${fmt(I*cpi/f)} ms`,`<b>${fmt(w?cpi:I*cpi/f)}</b>`],trap:'10⁶ / 10⁹ = 10⁻³ s, so the answer comes out directly in ms.'};}});
+
+
+// [week, question, options, answer index, explanation, past-paper tag]; TF = True/False item
+const tf=(w,q,a,x,ex)=>({w,q,o:['True','False'],a:a?0:1,x,ex});
+const mc=(w,q,o,a,x,ex)=>({w,q,o,a,x,ex});
+const MCQ=[
+// ---------- exact past-paper items ----------
+tf(9,'In a system with 16 unique states, 4 flip-flops are sufficient to represent all states.',1,'2⁴ = 16 ≥ 16.','Dec 23 AN Q2'),
+tf(7,'In a positive-edge-triggered D flip-flop, if the D input is 1 and the clock signal transitions from low to high, Q output is 0.',0,'Rising edge copies D, so Q = 1.','Dec 23 AN Q3'),
+tf(7,'In a master-slave J-K flip-flop, when J = 0 and K = 0, it toggles the flip-flop’s state.',0,'00 = hold. 11 = toggle.','Dec 23 AN Q4'),
+tf(3,'A POS expression does not translate to the optimized circuit implementation.',1,'Keyed TRUE: a canonical POS is correct but not minimised. You still need a K-map.','Dec 23 AN Q5'),
+tf(3,'The set of gates AND, OR is logically complete as we can build a circuit to carry out the specification of any truth table we wish, using only these gates.',0,'Without NOT you cannot invert. {AND, OR, NOT}, {NAND} and {NOR} are complete.','Dec 23 AN Q6'),
+tf(9,'In a system with 17 unique states, 4 flip-flops are sufficient to represent all states.',0,'2⁴ = 16 < 17. You need 5.','Dec 23 FN Q2'),
+tf(7,'In a positive-edge-triggered D flip-flop, if the D input is 1 and the clock signal transitions from low to high, Q output is 1.',1,'Q⁺ = D at the rising edge.','Dec 23 FN Q3'),
+tf(7,'In a master-slave J-K flip-flop, when J = 1 and K = 1, it toggles the flip-flop’s state.',1,'J = K = 1 toggles.','Dec 23 FN Q4'),
+tf(3,'An SOP expression does not translate to the optimized circuit implementation.',1,'Keyed TRUE, same idea as the POS version: canonical is not minimal.','Dec 23 FN Q5'),
+tf(4,'In a decoder, at any point, exactly one of the outputs is 1 and all the rest are 0s.',1,'One-hot output. Asked in seven of nine papers (once with 0 and 1 swapped).','Dec 23 FN Q6, Apr 24, Dec 24, Aug 25, Sep 26'),
+tf(11,'In a 4-bit system, the one’s complement of the binary number 0001 is 1110.',1,'Flip every bit.','Apr 24 AN Q2'),
+tf(8,'An asynchronous counter uses a common clock signal to trigger all flip-flops, while a synchronous counter uses the output of each flip-flop to trigger the next flip-flop.',0,'Swapped. Synchronous = common clock.','Apr 24 AN Q3'),
+tf(9,'In a system with 65 unique states, 5 flip-flops are sufficient to represent all the states.',0,'2⁵ = 32. You need 7.','Apr 24 AN Q4, Dec 24 Q4'),
+tf(4,'In a decoder, at any point, exactly one of the outputs is 0 and all the rest are 1s.',0,'It is the other way round for the decoder taught here (active-high).','Apr 24 AN Q5'),
+tf(1,'According to Moore’s law, if a computer system has 2 million transistors today, then it will have approximately 64 million transistors in 8 years.',0,'8 years = 4 doublings: 2 × 16 = 32 million.','Apr 24 AN Q6, Dec 24 Q6'),
+tf(11,'In a 4-bit system, the one’s complement of the binary number 1000 is 0111.',1,'Flip every bit.','Apr 24 FN Q2'),
+tf(8,'A synchronous counter uses a common clock signal to trigger all flip-flops, while an asynchronous counter uses the output of each flip-flop to trigger the next flip-flop.',1,'Definition.','Apr 24 FN Q3'),
+tf(9,'In a system with 64 unique states, 5 flip-flops are sufficient to represent all the states.',0,'2⁵ = 32 < 64, you need 6. The site key says TRUE and is wrong; Aug 25 Q4 (same idea, 4 flip-flops) is keyed correctly.','Apr 24 FN Q4 · key wrong'),
+tf(1,'According to Moore’s law, if a computer system has 2 million transistors today, then it will have approximately 32 million transistors in 8 years.',1,'4 doublings: 2 × 2⁴ = 32.','Apr 24 FN Q6, Sep 26 S1 Q5'),
+tf(11,'In a 4-bit system, the one’s complement of the binary number 1001 is 0111.',0,'It is 0110. 0111 is the two’s complement.','Dec 24 Q2'),
+tf(8,'A synchronous counter triggers all flip-flops using a common clock signal, while an asynchronous counter triggers each flip-flop using the output of the previous flip-flop.',1,'Word for word in four of the last five papers.','Dec 24 Q3, Aug 25 Q3, Sep 26 ×2'),
+tf(11,'In a 4-bit system, the one’s complement of the binary number 1100 is 0111.',0,'It is 0011.','Aug 25 Q2'),
+tf(9,'In a system with 64 unique states, 4 flip-flops are sufficient to represent all the states.',0,'You need 6.','Aug 25 Q4'),
+tf(1,'According to Moore’s law, if a computer system has 2 million transistors today, then it will have approximately 32 million transistors in 7 years.',0,'3.5 doublings ≈ 22.6 million.','Aug 25 Q6'),
+tf(4,'A multiplexer is a combinational circuit that selects one input from multiple inputs and forwards it to a single output.',1,'Definition.','Dec 25 Q1'),
+tf(7,'A JK flip-flop cannot store information without a continuous clock input.',0,'Between edges it simply holds its state. The clock is needed to CHANGE, not to store.','Dec 25 Q2'),
+tf(11,'In a 4-bit system, the two’s complement of a binary number 1010 can be represented as -6.',1,'Read as two’s complement, 1010 = −8 + 2 = −6. Keyed TRUE (loose wording).','Dec 25 Q3'),
+tf(4,'A decoder performs the inverse operation of a multiplexer.',0,'The inverse of a MUX is a DEMUX; the inverse of a decoder is an encoder. The site key says TRUE (a decoder with enable can act as a demux). Technically false: judge the exact wording on the day.','Dec 25 Q4 · key disputed'),
+tf(1,'According to Moore’s Law, the size of transistors on an integrated circuit doubles approximately every two years.',0,'The NUMBER doubles. The size shrinks.','Dec 25 Q5'),
+tf(11,'In a 4-bit system, the one’s complement of the binary number 1000 is 1011.',0,'It is 0111.','Sep 26 S2 Q1'),
+tf(9,'In a system with 65 unique states, 6 flip-flops are sufficient to represent all the states.',0,'2⁶ = 64 < 65.','Sep 26 S2 Q3'),
+tf(1,'According to Moore’s law, if a computer system has 2 million transistors today, then it will have approximately 32 million transistors in 4 years.',0,'2 doublings → 8 million.','Sep 26 S2 Q5'),
+tf(11,'In a 4-bit system, the one’s complement of the binary number 1000 is 1001.',0,'It is 0111.','Sep 26 S1 Q1'),
+tf(9,'In a system with 63 unique states, 6 flip-flops are sufficient to represent all the states.',1,'2⁶ = 64 ≥ 63.','Sep 26 S1 Q3'),
+mc(2,'The Boolean operator @ has X@X = X, X@X′ = 1, X@1 = 1, X@0 = X. Then X @ Y equals',['X + Y','X ⊕ Y','X ⊙ Y','None of these'],0,'X@0 = X and X@1 = 1 is exactly OR.','Apr 24 AN Q7, Dec 24 Q19'),
+mc(2,'The Boolean operator @ has X@X = 1, X@X′ = 0, X@1 = X, X@0 = X′. Then X @ Y equals',['X + Y','X ⊕ Y','X ⊙ Y','None of these'],2,'1 when equal, 0 when different: XNOR.','Apr 24 FN Q7'),
+mc(2,'f = (x + y′)zw + z′w must equal GT2(x′, yz) · GT1(z, w). GT1 and GT2 should be',['OR, NOR','OR, NAND','AND, NAND','AND, NOR','None of these'],4,'OR/NAND fails at z = 1, w = 0 (gives 1, should be 0). AND/NAND fails at z = 0, w = 1. Brute force over 16 rows: no option works. The site key says OR, NAND.','Dec 25 Q7 · key wrong'),
+// ---------- W1 ----------
+mc(1,'Which is the correct order of abstraction, lowest to highest?',['Transistors → gates → microarchitecture → ISA → program','Gates → transistors → ISA → microarchitecture → program','Transistors → ISA → gates → microarchitecture → program','ISA → transistors → gates → program → microarchitecture'],0,'Devices make gates, gates make the microarchitecture, which implements the ISA that programs use.'),
+mc(1,'The ISA is best described as',['The physical layout of the chip','The interface between software and hardware','The operating system’s scheduler','The set of logic gates in the ALU'],1,'Programmers and compilers see the ISA; hardware implements it.'),
+mc(1,'In a CMOS inverter, when the input is 1',['pMOS on, nMOS off, output 1','pMOS off, nMOS on, output 0','both on','both off'],1,'nMOS conducts on 1 and pulls the output to ground.'),
+mc(1,'What is (101101)₂ in hexadecimal?',['0x2D','0x5A','0xB5','0x45'],0,'0010 1101 = 2D. Group bits in fours from the right.'),
+mc(1,'Which number is the largest?',['(77)₈','(3F)₁₆','(111110)₂','(64)₁₀'],3,'77₈ = 63, 3F = 63, 111110 = 62, 64 wins.'),
+mc(1,'In base b, (11)_b equals',['11','b + 1','2b','b² + 1'],1,'1·b + 1. This is the key step of the quadratic-base question.'),
+// ---------- W2 ----------
+mc(2,'A + A′B simplifies to',['A','B','A + B','AB'],2,'Absorb the complement.'),
+mc(2,'(A + B)(A + C) equals',['A + BC','AB + AC','A + B + C','BC'],0,'The second distributive law.'),
+mc(2,'By De Morgan, (A + B)′ equals',['A′ + B′','A′B′','AB','(AB)′'],1,'Break the bar, change the sign.'),
+mc(2,'A ⊕ B ⊕ A equals',['A','B','0','A ⊕ B'],1,'Equal pairs cancel.'),
+mc(2,'A ⊙ B ⊙ C (XNOR applied twice) equals',['(A ⊕ B ⊕ C)′','A ⊕ B ⊕ C','ABC','A + B + C'],1,'Two inversions cancel. This makes options C and D of Dec 23 FN Q20 the same function.'),
+mc(2,'A ⊕ 1 equals',['A','A′','0','1'],1,'XOR with 1 inverts, XOR with 0 passes.'),
+mc(2,'(xyz)′ is 1 on how many of the 8 rows?',['1','4','7','8'],2,'Only xyz = 111 gives 0. Compare x′y′z′, which is 1 on one row.'),
+// ---------- W3 ----------
+mc(3,'F(A,B,C) = Σ(1,2,4,7) equals ∏ of',['(0,3,5,6)','(1,2,4,7)','(0,1,2,3)','(3,5,6,7)'],0,'∏ lists the rows where F = 0: everything not in Σ.'),
+mc(3,'How many minterms and maxterms does the canonical form of a 4-variable function with ten 1s have?',['10 and 10','10 and 6','6 and 10','16 and 0'],1,'They always add to 2ⁿ.'),
+mc(3,'The minterm for row 5 of F(A,B,C) is',['A′BC′','AB′C','A + B′ + C','A′ + B + C′'],1,'5 = 101: A plain, B complemented, C plain.'),
+mc(3,'The maxterm for row 5 of F(A,B,C) is',['AB′C','A + B′ + C','A′ + B + C′','A′BC′'],2,'A maxterm is 0 only on its row, so plain where the bit is 0.'),
+mc(3,'The minimum number of 2-input NAND gates for XOR is',['3','4','5','6'],1,'XOR: 4 NAND or 5 NOR. XNOR: 5 NAND or 4 NOR.'),
+mc(3,'Which function is universal when constants 0 and 1 are available?',['A + B','AB','A′ + B','A ⊕ B'],2,'A′ + 0 = A′ gives NOT; then OR follows.'),
+mc(3,'An OR gate built from 2-input NAND gates needs',['1 gate','2 gates','3 gates','4 gates'],2,'Two inverters plus one NAND.'),
+// ---------- W4 ----------
+mc(4,'A 16:1 multiplexer has how many select lines?',['2','3','4','16'],2,'log₂ 16.'),
+mc(4,'The outputs of a 3-to-8 decoder are',['the 8 maxterms ORed','the 8 minterms of its inputs','the sum bits','the prime implicants'],1,'So any 3-variable function = decoder + one OR gate.'),
+mc(4,'A 2ⁿ:1 multiplexer with the truth table on its data inputs can implement',['only symmetric functions','any function of n variables','only SOP with one term','any function of 2n variables'],1,'With complements free it can even do n + 1 variables.'),
+mc(4,'A 4-to-2 priority encoder (L3 highest) gets L3L2L1L0 = 0110. The output is',['01','10','11','00'],1,'Highest active is L2 → 10.'),
+mc(4,'In a 1-bit magnitude comparator, A > B is',['A′B','AB′','A ⊕ B','A ⊙ B'],1,'A = 1 and B = 0.'),
+mc(4,'A > B for 2-bit numbers A1A0 and B1B0 is',['A1B1′ + (A1 ⊙ B1)A0B0′','A1B1′ + A0B0′','(A1 ⊙ B1)(A0 ⊙ B0)','A1′B1 + A0′B0'],0,'Decide on the high bit; only if equal look at the low bit.'),
+mc(4,'Which block routes ONE input to one of many outputs?',['Multiplexer','Demultiplexer','Encoder','Comparator'],1,'It is the true inverse of a multiplexer.'),
+// ---------- W5 ----------
+mc(5,'The carry-out of a full adder is',['A ⊕ B ⊕ Cin','AB + ACin + BCin','ABCin','A + B + Cin'],1,'The majority function.'),
+mc(5,'The sum output of a half adder is',['AB','A + B','A ⊕ B','A ⊙ B'],2,'Carry is AB.'),
+mc(5,'Why is a ripple-carry adder slow?',['It uses too many gates','The carry must pass through every stage','It needs a clock','It uses K-maps'],1,'Delay grows linearly with n.'),
+mc(5,'In a 4-variable K-map, a group of 4 cells gives a term with how many literals?',['1','2','3','4'],1,'2ᵏ cells remove k variables: 4 − 2 = 2.'),
+mc(5,'K-map columns are labelled 00, 01, 11, 10 so that',['they are easy to remember','adjacent cells differ in exactly one variable','minterms are in order','don’t cares line up'],1,'Gray code.'),
+mc(5,'A PLA consists of',['a programmable AND plane and a programmable OR plane','a fixed AND plane and a programmable OR plane','only flip-flops','a decoder and a counter'],0,'A ROM has the fixed AND plane (a full decoder).'),
+mc(5,'The minimal SOP of Σ(0,2,8,10) in A,B,C,D is',['BD','B′D′','A′C′','AC'],1,'The four corners.'),
+mc(5,'A don’t care cell in a K-map',['must be 0','must be 1','may be used as 1 if it enlarges a group','must be left out of every group'],2,'Choose whatever gives the bigger group.'),
+// ---------- W6 ----------
+mc(6,'On a 7-segment display, the digit 7 lights segments',['a, b, c','a, b, g','b, c','a, c, d'],0,'Top plus the two right-hand segments.'),
+mc(6,'Which digit lights all seven segments?',['0','6','8','9'],2,'8 = abcdefg.'),
+mc(6,'A common-cathode display segment lights when its input is',['0','1','floating','toggling'],1,'Common anode is the opposite (active-low).'),
+mc(6,'In a BCD-to-7-segment decoder, the inputs 1010 to 1111 are treated as',['errors that reset the chip','don’t cares','zeros','letters A to F always'],1,'BCD uses only 0 to 9, so six rows are free for minimisation.'),
+mc(6,'How many K-maps are needed to design a BCD-to-7-segment decoder?',['1','4','7','10'],2,'One function per segment, each of 4 variables.'),
+mc(6,'In CircuitVerse figures in the papers, a light-green wire means',['logic 0','logic 1','disconnected','clock only'],1,'Dark green = 0, light green = 1. Use it to check your reading of the initial state.'),
+// ---------- W7 ----------
+mc(7,'A gated D latch is transparent when',['the enable is low','the enable is high','the clock falls','D = Q'],1,'Enable high: Q follows D. Enable low: hold.'),
+mc(7,'In a NOR-based SR latch the forbidden input is',['S = 0, R = 0','S = 0, R = 1','S = 1, R = 0','S = 1, R = 1'],3,'Both outputs go to 0. (For a NAND latch it is 0,0.)'),
+mc(7,'The characteristic equation of a J-K flip-flop is',['Q⁺ = JQ′ + K′Q','Q⁺ = JQ + KQ′','Q⁺ = J ⊕ K','Q⁺ = J + K′Q'],0,'J acts when Q = 0, K acts when Q = 1.'),
+mc(7,'A latch differs from a flip-flop because it is',['level-sensitive','edge-triggered','combinational','always faster'],0,'A flip-flop samples only at the edge.'),
+mc(7,'Connecting D = Q′ in a D flip-flop makes it',['hold','reset','toggle every clock','oscillate without a clock'],2,'Output frequency = clock / 2.'),
+mc(7,'If J = X and K = X′, the J-K flip-flop behaves as',['a T flip-flop','a D flip-flop with D = X','a latch','a constant 1'],1,'This solves the two-flip-flop J-K circuits fast.'),
+mc(7,'A sequential circuit differs from a combinational one because',['it has no gates','its output also depends on stored state','it cannot use feedback','it has only one input'],1,'Memory comes from feedback.'),
+// ---------- W8 ----------
+mc(8,'An n-bit Johnson counter cycles through',['n states','2n states','2ⁿ states','n² states'],1,'Ring n, Johnson 2n, binary 2ⁿ.'),
+mc(8,'A mod-12 counter needs at least how many flip-flops?',['3','4','6','12'],1,'2⁴ = 16 ≥ 12.'),
+mc(8,'A mod-14 DOWN counter in state 0000 goes next to',['1111','1110','1101','0001'],2,'It wraps to N − 1 = 13. Both Dec 2023 keys on this are wrong.'),
+mc(8,'In a ripple counter with n flip-flops of delay t, the worst-case settling time is',['t','n·t','t/n','2ⁿ·t'],1,'The change ripples through every stage.'),
+mc(8,'A 4-bit register needs',['4 flip-flops','2 flip-flops','16 flip-flops','1 flip-flop'],0,'One per bit.'),
+mc(8,'A 3-bit counter clocked at 80 MHz: the MSB toggles at a frequency of',['80 MHz','40 MHz','20 MHz','10 MHz'],3,'80 / 2³.'),
+mc(8,'An up counter’s bit i toggles when',['bit i − 1 is 0','all lower bits are 1','all higher bits are 1','always'],1,'Down counter: when all lower bits are 0.'),
+// ---------- W9 ----------
+mc(9,'In a Moore machine the output depends on',['the state only','the input only','state and input','the clock frequency'],0,'Mealy: state and input.'),
+mc(9,'To realise Qₙ₊₁ = f(A, B, Qₙ) with a D flip-flop, the logic block must be',['f′','f','f ⊕ Qₙ','JK′'],1,'D = next state.'),
+mc(9,'For a J-K flip-flop to go from 0 to 1 the inputs must be',['J = 1, K = X','J = X, K = 1','J = 0, K = X','J = X, K = 0'],0,'Set or toggle, so K does not matter.'),
+mc(9,'For a J-K flip-flop to go from 1 to 0 the inputs must be',['J = 1, K = X','J = X, K = 1','J = 0, K = X','J = X, K = 0'],1,'Reset or toggle.'),
+mc(9,'In a synchronous circuit, all next states are computed from',['the new values, left to right','the old values, simultaneously','the clock level','the inputs only'],1,'The most common source of lost marks in the 3-flip-flop question.'),
+mc(9,'An FSM has 9 states. Minimum flip-flops?',['3','4','5','9'],1,'⌈log₂ 9⌉ = 4. (One-hot would use 9.)'),
+// ---------- W10 ----------
+mc(10,'“16-bit addressability” means',['addresses are 16 bits long','each address holds 16 bits','there are 16 locations','the bus has 16 registers'],1,'Address space = how many locations; addressability = bits per location.'),
+mc(10,'A register file with 32 registers needs how many bits per register field?',['4','5','6','32'],1,'log₂ 32.'),
+mc(10,'In MOV Rd, Rr, data moves',['from Rd to Rr','from Rr to Rd','from memory to Rd','from Rd to memory'],1,'Destination first.'),
+mc(10,'In the format 0010 11rd dddd rrrr, the first r stands for',['r₀','r₁','r₃','r₄'],3,'MSB first. Sep 2026 prints the subscripts and confirms it.'),
+mc(10,'A RISC ISA typically has',['variable-length complex instructions','fixed-length simple instructions and load/store access','no registers','memory operands in every instruction'],1,'Only loads and stores touch memory.'),
+mc(10,'Which register holds the address of the next instruction?',['IR','PC','MAR','SP'],1,'The IR holds the instruction itself.'),
+mc(10,'How many opcode bits are needed for 9 operations?',['3','4','5','9'],1,'⌈log₂ 9⌉ = 4.'),
+// ---------- W11 ----------
+mc(11,'The range of an 8-bit two’s-complement number is',['−127 to 127','−128 to 127','0 to 255','−128 to 128'],1,'−2ⁿ⁻¹ to 2ⁿ⁻¹ − 1.'),
+mc(11,'Signed overflow in addition happens when',['there is a carry out of the MSB','two operands of the same sign give a result of the opposite sign','the result is negative','the operands have different signs'],1,'Equivalently carry into MSB ≠ carry out of MSB.'),
+mc(11,'An adder computes A − B when you feed it',['A, B, Cin = 0','A, B′, Cin = 1','A′, B, Cin = 1','A′, B′, Cin = 0'],1,'A + B′ + 1.'),
+mc(11,'A bank of XOR gates with control M gives B when M = 0 and',['0 when M = 1','B′ when M = 1','A when M = 1','B + 1 when M = 1'],1,'This turns an adder into an adder/subtractor.'),
+mc(11,'In a simple ALU, the operation is chosen by',['a multiplexer driven by the opcode/select bits','the clock','the program counter','a Johnson counter'],0,'All results are computed, one is selected.'),
+mc(11,'The 8-bit two’s complement of 13 is',['11110010','11110011','00001101','10001101'],1,'Flip 00001101 → 11110010, add 1. 10001101 would be sign-magnitude.'),
+mc(11,'Sign-extending 1011 to 8 bits gives',['00001011','11111011','10110000','10001011'],1,'Copy the sign bit.'),
+// ---------- W12 ----------
+mc(12,'The instruction cycle in order is',['decode, fetch, execute','fetch, decode, execute','execute, fetch, decode','fetch, execute, decode'],1,'Then write back and repeat.'),
+mc(12,'On a common bus, at any time',['all registers may output','at most one source may drive the bus','only memory may drive the bus','no register may load'],1,'Two drivers would conflict. Several destinations may load together.'),
+mc(12,'To copy register X to Y over a common bus, the active control bits are',['X Input, Y Output','X Output, Y Input','X Output, Y Output','Memory Read, Y Input'],1,'The source outputs, the destination inputs.'),
+mc(12,'Tri-state buffers on a bus are used to',['amplify the clock','disconnect all non-selected sources','store data','add numbers'],1,'High-impedance = electrically disconnected.'),
+mc(12,'The control unit’s job is to',['store data','generate the control signals for each step','perform arithmetic','refresh memory'],1,'The control word is exactly those signals.'),
+mc(12,'CPU time equals',['IC × CPI × f','IC × CPI / f','CPI / (IC × f)','f / (IC × CPI)'],1,'Instructions × cycles each × seconds per cycle.'),
+mc(12,'The MAR holds',['the data read from memory','the address sent to memory','the next instruction','the ALU result'],1,'The MDR holds the data.'),
+];
+
+{
+/* ---------- storage ---------- */
+const K='csd-trainer-v1';let ST={t:{},m:{},log:[],mocks:[]};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)ST=Object.assign(ST,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(ST));}catch(e){}};
+const tst=id=>ST.t[id]||(ST.t[id]={a:0,c:0,s:0});
+const mastered=id=>tst(id).s>=3;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isO=t=>t.kind==='mcq'||t.kind==='msq';
+/* ---------- checking ---------- */
+function check(t,g,raw){
+ if(t.kind==='mcq')return raw===g.ans;
+ if(t.kind==='msq')return Array.isArray(raw)&&raw.slice().sort().join()===g.ans.join();
+ const u=String(raw==null?'':raw).trim();if(!u)return false;
+ if(t.kind==='bin')return u.replace(/[\s,]/g,'')===g.ans;
+ if(t.kind==='hex')return parseInt(u.replace(/\s|^0x/gi,''),16)===parseInt(g.ans,16)&&/^(0x)?[0-9a-f\s]+$/i.test(u);
+ if(t.kind==='list')return [...new Set(u.split(/[^0-9]+/).filter(Boolean).map(Number))].sort((a,b)=>a-b).join()===g.ans;
+ const x=parseFloat(u.replace(/,/g,''));if(isNaN(x))return false;
+ const ok=a=>Number.isInteger(a)?x===a:Math.abs(x-a)<=Math.max(Math.abs(a)*.005,.0006);
+ return ok(g.ans)||(g.alts||[]).some(ok);
+}
+const show=(t,g)=>t.kind==='mcq'?'ABCDE'[g.ans]+(g.html?'':'. '+g.opts[g.ans]):t.kind==='msq'?g.ans.map(i=>'ABCD'[i]).join(', '):t.kind==='num'?fmt(rd(g.ans,4)):g.ans;
+const strip=h=>String(h).replace(/<svg[\s\S]*?<\/svg>/g,' [figure] ').replace(/<sub>b<\/sub>/g,'_b').replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<\/t[dh]>/g,' | ').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const optHTML=(g)=>`<div class="opts">${g.opts.map((o,j)=>`<button type="button" class="opt" data-j="${j}"><b>${'ABCDE'[j]}</b><span>${o}</span></button>`).join('')}</div>`;
+function solHTML(g){return `<ol class="steps">${g.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${g.trap?`<div class="trap"><b>Trap:</b> ${g.trap}</div>`:''}`;}
+function logErr(kind,name,qhtml,your,right){ST.log.unshift({d:new Date().toLocaleDateString(),kind,name,q:strip(qhtml).slice(0,400),your:strip(your),right:strip(right)});ST.log=ST.log.slice(0,300);}
+const picked=(box,t)=>{const p=[...box.querySelectorAll('.opt.pick')].map(o=>+o.dataset.j);return t.kind==='mcq'?(p.length?p[0]:null):p;};
+function wireOpts(box,t){box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.locked)return;if(t.kind==='msq')b.classList.toggle('pick');else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');}};}
+function markOpts(box,t,g){box.dataset.locked=1;const A=[].concat(g.ans);box.querySelectorAll('.opt').forEach(o=>{const j=+o.dataset.j;if(A.includes(j))o.classList.add('right');else if(o.classList.contains('pick'))o.classList.add('wrong');});}
+const yours=(t,v)=>v===null||v===''||(Array.isArray(v)&&!v.length)?'(blank)':t.kind==='mcq'?'ABCDE'[v]:t.kind==='msq'?v.map(i=>'ABCD'[i]).join(', '):v;
+/* ---------- header ---------- */
+function header(){const ids=T.map(t=>t.id);const m=ids.filter(mastered).length;$('#mpct').textContent=Math.round(100*m/ids.length)+'%';
+ let a=0,c=0;Object.values(ST.t).forEach(s=>{a+=s.a;c+=s.c});Object.values(ST.m).forEach(s=>{a+=s.a;c+=s.c});$('#acc').textContent=a?Math.round(100*c/a)+'%':'–';
+ const now=new Date(),ex=new Date(2027,0,10);$('#dleft').textContent=Math.max(0,Math.round((ex-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5));}
+/* ---------- drill ---------- */
+let cur=null,curT=null;
+function bench(){const only=$('#pyqonly').checked;$('#bench').innerHTML=T.filter(t=>!only||t.pyq).map(t=>{const s=tst(t.id);const pct=Math.min(100,s.s/3*100);
+ return `<button class="g ${mastered(t.id)?'m':''} ${curT&&curT.id===t.id?'sel':''}" data-id="${t.id}"><span class="n">${t.name}${t.pyq?'<span class="pyq">PYQ</span>':''}</span><span class="s mono">${s.c}/${s.a}</span><span class="bar"><i style="width:${pct}%"></i></span></button>`}).join('');}
+function weakest(){const only=$('#pyqonly').checked;const pool=T.filter(t=>!only||t.pyq);
+ const score=t=>{const s=tst(t.id);return (mastered(t.id)?100:0)+s.s*10+(s.a?100*s.c/s.a/10:0)-(t.pyq?15:0)-t.marks*2+Math.random()*8;};
+ return pool.map(t=>[score(t),t]).sort((a,b)=>a[0]-b[0])[0][1];}
+const PH={num:'number',bin:'bits, e.g. 0110',hex:'0x…',list:'0,1,2,…'};
+function drill(t,focus=true){curT=t;cur=t.gen();bench();
+ $('#dcard').innerHTML=`<div class="qmeta">${t.name} · ${t.topic} · week ${t.week} · ${t.marks} mark${t.marks>1?'s':''}${t.pyq?' · <b class="pyq" style="margin:0">PYQ</b>':' · insurance'}</div><div class="q">${cur.q}</div>${isO(t)?optHTML(cur):''}
+ <form class="ans" id="af">${isO(t)?'':`<input id="ai" autocomplete="off" placeholder="${PH[t.kind]}" inputmode="${t.kind==='num'?'decimal':'text'}" aria-label="Your answer">`}<button class="btn pri">Check</button><button type="button" class="btn" id="reveal">Show solution</button><button type="button" class="btn" id="nx">New question</button></form><div class="res" id="res"></div>`;
+ if(isO(t))wireOpts($('#dcard .opts'),t);else if(focus)$('#ai').focus({preventScroll:true});
+ $('#af').onsubmit=e=>{e.preventDefault();const v=isO(t)?picked($('#dcard .opts'),t):$('#ai').value;if($('#res').dataset.done)return;if(v===null||v===''||(Array.isArray(v)&&!v.length))return;grade(v);};$('#reveal').onclick=()=>grade(null);$('#nx').onclick=()=>drill(curT);}
+function grade(v){const r=$('#res');if(r.dataset.done)return;const s=tst(curT.id);s.a++;const ok=v!==null&&check(curT,cur,v);
+ if(ok){s.c++;s.s++;}else{s.s=0;logErr('Drill',curT.name,cur.q,v===null?'(revealed)':yours(curT,v),show(curT,cur));}
+ save();header();bench();r.dataset.done=1;r.classList.add('on');if(isO(curT))markOpts($('#dcard .opts'),curT,cur);
+ r.innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Correct':'Not quite'} · answer: <span class="mono">${show(curT,cur)}</span></div>${solHTML(cur)}<div class="ans"><button class="btn acc" id="nx2">${mastered(curT.id)?'Next weakest type':'Again, new question'} (Enter)</button><button class="btn" id="nx3">Same type again</button></div>`;
+ $('#nx2').onclick=()=>drill(mastered(curT.id)?weakest():curT);$('#nx3').onclick=()=>drill(curT);$('#nx2').focus({preventScroll:true});}
+$('#bench').onclick=e=>{const b=e.target.closest('.g');if(b){drill(T.find(t=>t.id===b.dataset.id));$('#dcard').scrollIntoView({block:'start'});}};
+$('#smart').onclick=()=>drill(weakest());$('#shuffle').onclick=()=>drill(P($('#pyqonly').checked?T.filter(t=>t.pyq):T));$('#pyqonly').onchange=bench;
+/* ---------- mock ---------- */
+const PTF=MCQ.filter(q=>q.ex&&q.o.length===2);
+const isDec=q=>/decoder, at any point/.test(q.q),isSync=q=>/synchronous counter/.test(q.q);
+const BP={new:()=>['onesc',P(PTF.filter(isSync)),'ffstates',P(PTF.filter(isDec)),'moore','dlogic','gatecount','enc','comp','muxcount','terms','states','mod','jk1','john','bus','ibits','field','mov','sub'],
+ dec:()=>[...shuf(PTF).slice(0,4),'factff','base','gt','gatecount','delay','after','field','sub','ttable','bus','ibits','mov','latch','wave','jk1','gatecount'],
+ old:()=>['ffstates','factff',P(PTF.filter(q=>q.w===3)),P(PTF.filter(isDec)),'moore',P(['atop','univ']),P(['muxfn','delay']),'dlogic','muxcount','comp','terms','states',P(['mod','john']),P(['jk1','jk2']),'mem','bus','ibits','field','mov','sub']};
+let tick=null;
+function startMock(){
+ const items=BP[$('#fmtsel').value]().map(x=>typeof x==='string'?{t:T.find(t=>t.id===x)}:{q:x,t:{id:null,kind:'mcq',name:'True / False',marks:1},g:{q:esc(x.q),opts:x.o,ans:x.a,steps:[esc(x.x)]}});
+ if($('#insure').checked)shuf(T.filter(t=>!t.pyq)).slice(0,8).forEach(t=>items.push({t}));
+ items.forEach(it=>{if(!it.g)it.g=it.t.gen();});const total=items.reduce((a,b)=>a+b.t.marks,0);
+ $('#mockstart').style.display='none';
+ $('#mockpaper').innerHTML=`<div class="sticky"><span class="timer" id="tm"></span><span style="color:var(--mute)">${items.length} questions · ${total} marks</span><button class="btn acc" id="submit">Submit paper</button><button class="btn" id="quit">Abandon</button></div><div class="card">${items.map((it,i)=>`<div class="mq" data-i="${i}"><div class="h"><span>Q${i+1}${it.t.kind==='mcq'?' · MCQ':it.t.kind==='msq'?' · MSQ':''}</span><span>${it.t.marks} mark${it.t.marks>1?'s':''}</span></div><div class="q">${it.g.q}</div>${isO(it.t)?optHTML(it.g):`<div class="ans"><input autocomplete="off" aria-label="Answer to Q${i+1}" placeholder="${PH[it.t.kind]}" inputmode="${it.t.kind==='num'?'decimal':'text'}"></div>`}<div class="res"></div></div>`).join('')}</div>`;
+ items.forEach((it,i)=>{if(isO(it.t))wireOpts($(`.mq[data-i="${i}"] .opts`),it.t);});
+ const end=Date.now()+ +$('#mins').value*6e4;const draw=()=>{const left=Math.max(0,Math.round((end-Date.now())/1000)),tm=$('#tm');if(tm){tm.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;tm.classList.toggle('low',left<300);}return left;};draw();
+ clearInterval(tick);tick=setInterval(()=>{if(draw()<=0)submit();},1000);
+ $('#submit').onclick=submit;$('#quit').onclick=endMock;window.scrollTo({top:0});
+ function submit(){clearInterval(tick);let got=0;
+  items.forEach((it,i)=>{const box=$(`.mq[data-i="${i}"]`),r=box.querySelector('.res'),ob=box.querySelector('.opts');const v=ob?picked(ob,it.t):box.querySelector('input').value;const ok=v!==null&&check(it.t,it.g,v);
+   if(ob)markOpts(ob,it.t,it.g);else box.querySelector('input').disabled=true;
+   if(it.q){const s=ST.m[it.q.q]||(ST.m[it.q.q]={a:0,c:0});s.a++;if(ok)s.c++;}else{const s=tst(it.t.id);s.a++;if(ok){s.c++;s.s++;}else s.s=0;}
+   if(!ok)logErr('Mock',it.t.name,it.g.q,yours(it.t,v),show(it.t,it.g));
+   r.innerHTML=`<span class="tag ${ok?'ok':'bad'}">${ok?'+'+it.t.marks:'0'}</span> Answer: <b class="mono">${show(it.t,it.g)}</b>${solHTML(it.g)}`;r.classList.add('on');if(ok)got+=it.t.marks;});
+  ST.mocks.unshift({d:new Date().toLocaleString(),got,total});save();header();bench();
+  $('.sticky').innerHTML=`<span class="score">${got}/${total}</span><span style="color:var(--mute)">${Math.round(100*got/total)}% · wrong answers went to the error log</span><button class="btn acc" id="again">New mock</button><button class="btn" id="back">Back</button>`;
+  $('#again').onclick=()=>{endMock();startMock();};$('#back').onclick=endMock;window.scrollTo({top:0});}
+}
+function endMock(){clearInterval(tick);$('#mockpaper').innerHTML='';$('#mockstart').style.display='';hist();}
+function hist(){$('#history').innerHTML=ST.mocks.length?'Past mocks: '+ST.mocks.slice(0,10).map(m=>`<span class="mono">${m.got}/${m.total}</span>`).join(' · '):'No mocks yet. Target: 50/50 twice in a row before exam week.';}
+$('#startmock').onclick=startMock;
+/* ---------- concepts ---------- */
+const WK={0:'All weeks',1:'W1 Building blocks',2:'W2 Boolean algebra',3:'W3 SOP/POS, universal gates',4:'W4 MUX, encoder, decoder',5:'W5 Adder, PLA, K-maps',6:'W6 7-segment, CircuitVerse',7:'W7 Latches, flip-flops',8:'W8 Registers, counters',9:'W9 FSM design',10:'W10 ISA',11:'W11 ALU',12:'W12 CPU'};
+$('#wk').innerHTML=Object.entries(WK).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+let cq=null;
+function cpool(){const w=+$('#wk').value,ex=$('#exonly').checked;return MCQ.filter(q=>(!w||q.w===w)&&(!ex||q.ex));}
+function nextC(){const pool=cpool();if(!pool.length){$('#ccard').textContent='No questions for this filter. Untick “past-paper questions only”: this week has never been asked.';return;}
+ const sc=q=>{const s=ST.m[q.q];return (s?Math.max(.5,1+s.c*2-(s.a-s.c)*1.2):0)+(q===cq?9:0)+Math.random()*1.5;};cq=pool.map(q=>[sc(q),q]).sort((a,b)=>a[0]-b[0])[0][1];
+ const order=cq.o.length===2||/^None/.test(cq.o[cq.o.length-1])?cq.o.map((_,i)=>i):shuf(cq.o.map((_,i)=>i));
+ $('#ccard').innerHTML=`<div class="qmeta">${WK[cq.w]}${cq.ex?` · <b class="pyq" style="margin:0">PAST PAPER</b> ${esc(cq.ex)}`:''}</div><div class="q">${esc(cq.q)}</div><div class="opts">${order.map((j,k)=>`<button class="opt" data-j="${j}"><b>${'ABCDE'[k]}</b><span>${esc(cq.o[j])}</span></button>`).join('')}</div><div class="res" id="cres"></div>`;
+ const box=$('#ccard .opts');box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.locked)return;box.dataset.locked=1;const j=+b.dataset.j,ok=j===cq.a;
+  box.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.j===cq.a)o.classList.add('right');else if(o===b)o.classList.add('wrong');});
+  const s=ST.m[cq.q]||(ST.m[cq.q]={a:0,c:0});s.a++;if(ok)s.c++;else logErr('Concept',WK[cq.w],esc(cq.q),cq.o[j],cq.o[cq.a]);save();header();cstat();
+  $('#cres').classList.add('on');$('#cres').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Correct':'Wrong'}</div><p>${esc(cq.x)}</p><button class="btn acc" id="cn2">Next (Enter)</button>`;$('#cn2').onclick=nextC;$('#cn2').focus({preventScroll:true});};}
+function cstat(){const pool=cpool();const seen=pool.filter(q=>ST.m[q.q]);const solid=pool.filter(q=>{const s=ST.m[q.q];return s&&s.c>=1&&s.c/s.a>=.75});$('#cstat').textContent=`${solid.length}/${pool.length} solid · ${seen.length} seen`;}
+$('#cnext').onclick=nextC;$('#wk').onchange=()=>{nextC();cstat()};$('#exonly').onchange=()=>{nextC();cstat()};
+/* ---------- formulas ---------- */
+const FS=[
+['One-mark facts',[['Flip-flops for N states','⌈log₂ N⌉  (64 → 6, 65 → 7)'],['Moore’s law','× 2^(years / 2), the count doubles'],['One’s complement','flip every bit'],['Two’s complement','flip, then + 1'],['Decoder output','exactly one 1'],['Synchronous counter','one common clock'],['J-K: 00 01 10 11','hold · reset · set · toggle'],['Positive-edge D','Q⁺ = D on 0→1 only']]],
+['Gate counts (inverters cost a gate)',[['XOR','4 NAND · 5 NOR · 2 MUX'],['XNOR','5 NAND · 4 NOR · 2 MUX'],['A > B = AB′','3 NAND · 2 NOR · 1 MUX'],['NOT','1 NAND · 1 NOR · 1 MUX'],['AND','2 NAND · 3 NOR · 1 MUX'],['OR','3 NAND · 2 NOR · 1 MUX'],['B′D′ (four corners)','1 NOR'],['B′D','2 NOR'],['3-input AND / OR','2 MUX'],['any f(X,Y,Z), complements free','one 4:1 MUX']]],
+['SOP / POS',[['Minterms','rows where F = 1'],['Maxterms','rows where F = 0 = 2ⁿ − minterms'],['Exactly 2 of 4','6 minterms, 10 maxterms'],['A=B and C=D','4 minterms, 12 maxterms'],['Σ ↔ ∏','the complementary list'],['(xyz)′ vs x′y′z′','7 rows vs 1 row'],['A⊙B⊙C','= A⊕B⊕C'],['@ operator','read X@0 and X@1 only']]],
+['Delays, blocks',[['2ⁿ:1 MUX, 2-input gates','1 + ⌈log₂(n+1)⌉ + n'],['2:1 MUX','3 gate delays'],['n-to-2ⁿ decoder','1 + ⌈log₂ n⌉  (3×8 → 3)'],['Priority encoder','index of the highest 1'],['2:1 MUXes for N:1','N − 1'],['4:1 MUXes for 16:1','5'],['4-to-16 from 2-to-4','5 decoders'],['n-bit ripple adder','(n−1)·t_carry + t_sum'],['PLA connections','p (2n + m)'],['ROM bits','2ⁿ × m']]],
+['Counters',[['Mod-N up','(start + pulses) mod N'],['Mod-N down','(start − pulses) mod N; 0 → N−1'],['Johnson states','2n'],['Minimum FFs, n-bit Johnson','⌈log₂ 2n⌉'],['Ring counter','n states'],['Ripple f_out','f / 2ⁿ'],['Ripple f_max','1 / (n · t)'],['Synchronous f_max','1 / (t_cq + t_comb + t_setup)']]],
+['Flip-flop circuits',[['Gate fed by Q and Q′','XOR, OR, NAND → 1; XNOR, AND, NOR → 0'],['J = 1, K = J′','1111…'],['J = 0, K = J′','0000…'],['J = K = 1 from 0','10101…'],['J = X, K = X′','same as D = X'],['D block','Logic = Qₙ₊₁ column'],['Excitation 0→1','J=1 K=X'],['Excitation 1→0','J=X K=1'],['D latch, WE high','Q = D now'],['D latch, WE low','Q = D when WE fell']]],
+['Instruction format',[['Instruction bits','⌈log₂ ops⌉ + fields × log₂ regs'],['“third register”','3 fields'],['“register of first operand”','2 fields'],['Field of k bits','2ᵏ registers / instructions'],['MOV Rd, Rr','d = destination, r = source'],['Filling the pattern','MSB first: d₄d₃d₂d₁d₀'],['R30→R23, 0010 11rd drdr rdrd','0x2F7D'],['R3→R21, 0010 11dr drdr rrdd','0x2E2D']]],
+['Bus control word',[['Bit order','MR MW Xi Xo Yi Yo Zi Zo'],['X → Y','0001 1000 = 0x18'],['X → Z','0001 0010 = 0x12'],['Y → X','0010 0100 = 0x24'],['Y → Z','0000 0110 = 0x06'],['Z → X','0010 0001 = 0x21'],['Z → Y','0000 1001 = 0x09'],['Memory → Y','1000 1000 = 0x88'],['X → memory','0101 0000 = 0x50']]],
+['Memory and numbers',[['N locations × w bits','N·w bits = N·w/8 bytes'],['“address space size of 20 bits”, 8-bit','key: 20 × 8 = 160 bits'],['k address lines','2ᵏ locations'],['8-bit negative −x','256 − x in binary'],['(11)_b','b + 1'],['Roots r₁, r₂','sum and product, in base b'],['Signed overflow','same signs in, different sign out'],['n-bit range','−2ⁿ⁻¹ … 2ⁿ⁻¹ − 1'],['CPU time','IC × CPI / f']]],
+];
+$('#fs').innerHTML=FS.map(([h,rows])=>`<div class="card"><h2>${h}</h2><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td class="mono">${esc(b)}</td></tr>`).join('')}</table></div>`).join('');
+/* ---------- log ---------- */
+function drawLog(){$('#logn').textContent=`${ST.log.length} mistake${ST.log.length===1?'':'s'} logged. Redo each type in Drill until it is green.`;
+ $('#logbox').innerHTML=ST.log.length?`<table style="width:100%;border-collapse:collapse" class="stack"><thead><tr><th align="left">When</th><th align="left">Type</th><th align="left">Question</th><th align="left">You</th><th align="left">Correct</th></tr></thead><tbody>${ST.log.map(l=>`<tr style="border-top:1px solid var(--line)"><td data-l="When">${esc(l.d)}</td><td data-l="Type">${esc(l.kind)}<br><small>${esc(l.name)}</small></td><td data-l="Question" style="font-size:14px">${esc(l.q)}</td><td data-l="You" class="mono" style="color:var(--bad)">${esc(l.your)}</td><td data-l="Correct" class="mono" style="color:var(--ok)">${esc(l.right)}</td></tr>`).join('')}</tbody></table>`:'No mistakes yet. Wrong or revealed answers land here automatically.';}
+$('#clearlog').onclick=()=>{ST.log=[];save();drawLog();};
+$('#resetall').onclick=e=>{if(e.target.dataset.arm){ST={t:{},m:{},log:[],mocks:[]};save();header();drawLog();bench();e.target.textContent='Reset all progress';delete e.target.dataset.arm;}else{e.target.dataset.arm=1;e.target.textContent='Click again to confirm';}};
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#drill').slice(1);const ok=['drill','mock','concepts','formulas','log'].includes(v)?v:'drill';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
+ if(ok==='log')drawLog();if(ok==='mock')hist();if(ok==='concepts'&&!cq){nextC();cstat();}}
+addEventListener('hashchange',route);
+header();bench();drill(weakest(),false);route();
+window.__csd={check,show,cur:()=>[curT,cur],drill,ST:()=>ST,items:T};
+}
+</script>
+</body></html>

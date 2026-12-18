@@ -10,3 +10,6 @@ __pycache__/
 *.synctex.gz
 *.out
 *.toc
+
+# macOS
+.DS_Store

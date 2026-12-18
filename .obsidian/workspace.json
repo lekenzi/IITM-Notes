@@ -1,0 +1,214 @@
+{
+  "main": {
+    "id": "f21750ce6fdc82dc",
+    "type": "split",
+    "children": [
+      {
+        "id": "fdb31fb1a7ef4bfa",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ecbf1dc3d7fb0646",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "command for Nvim.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "command for Nvim"
+            }
+          },
+          {
+            "id": "b866d27d2b6cccd0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/Users/deonlevondmello/Documents/Github/Swasthya_PHR_Phase2/docs/maintainability_audit.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "maintainability_audit"
+            }
+          },
+          {
+            "id": "ee8f4e65d6829c9f",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "67632e7d21bbe763",
+    "type": "split",
+    "children": [
+      {
+        "id": "4f6fe587ca4a0944",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "21fa1653551b1fd9",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "2d8b1299d939ced0",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "e279ad7aa29fd590",
+    "type": "split",
+    "children": [
+      {
+        "id": "7572ba1ba63ea6d5",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "80d9860d2756deaf",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "docs/AI SMPS/Week 1/AI_Search_Week1_Notes.pdf",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "1a061f397e87d24a",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "docs/AI SMPS/Week 1/AI_Search_Week1_Notes.pdf",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "b3eff3c5b230d562",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "121672c723c0040a",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "96fc22d7f8041ed7",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "docs/AI SMPS/Week 1/AI_Search_Week1_Notes.pdf",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "ee8f4e65d6829c9f",
+  "lastOpenFiles": [
+    "Untitled.canvas",
+    "2026-12-07.md",
+    "Untitled 1.base",
+    "file:/Users/deonlevondmello/Documents/IITM End term december /AI_Search_Methods/AI_Search_Methods_end_term_PYQs.md",
+    "Untitled.base",
+    "file:/Users/deonlevondmello/Documents/Github/Swasthya_PHR_Phase2/docs/maintainability_audit.md",
+    "file:/Users/deonlevondmello/Documents/Github/AI Engineering Deon/docs/OFFLINE_SETUP.md",
+    "file:/Users/deonlevondmello/Documents/Github/AI Engineering Deon/docs/CHANGELOG.md",
+    "docs/AI SMPS/Week 1/AI_Search_Week1_Notes.pdf",
+    "command for Nvim.md"
+  ]
+}
